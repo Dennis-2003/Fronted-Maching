@@ -1,0 +1,14 @@
+<div class="home-container">
+  <h1>Bienvenido</h1>
+
+  <div *ngIf="usuario; else noUsuario">
+    <p>Hola, <strong>{{ usuario.nombre }}</strong> 👋</p>
+    <p>Tu rol es: <strong>{{ usuario.rol }}</strong></p>
+    <button (click)="logout()">Cerrar sesión</button>
+  </div>
+
+  <ng-template #noUsuario>
+    <p>No hay usuario logueado</p>
+    <a routerLink="/login">Ir al login</a>
+  </ng-template>
+</div>
