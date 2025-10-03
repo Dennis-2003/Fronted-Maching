@@ -1,29 +1,33 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 import { AuthService, LoginRequest } from '../../services/AuthService';
 import { Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
   selector: 'app-login',
   standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.css'],
-  imports: [CommonModule, ReactiveFormsModule]
+  styleUrls: ['./login.component.css']
 })
 export class LoginComponent {
   loginForm: FormGroup;
-  errorMessage: string = '';
+  errorMessage = '';
+  modo: 'ADMIN' | 'USER' = 'ADMIN'; // 🔹 empieza en modo admin
 
-  constructor(
-    private fb: FormBuilder,
-    private authService: AuthService,
-    private router: Router
-  ) {
+  constructor(private fb: FormBuilder, private authService: AuthService, private router: Router) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required]
     });
+  }
+
+  cambiarModo(m: 'ADMIN' | 'USER') {
+    this.modo = m;
+    this.errorMessage = '';
+    this.loginForm.reset(); // limpiamos
   }
 
   onSubmit(): void {
@@ -32,20 +36,16 @@ export class LoginComponent {
     const credentials: LoginRequest = this.loginForm.value;
 
     this.authService.login(credentials).subscribe({
-      next: (response) => {
-        console.log('Usuario autenticado:', response);
-
-        // 🔹 Guardar usuario y token en localStorage
-        localStorage.setItem('usuario', JSON.stringify(response));
-        localStorage.setItem('token', response.token);
-
-        // 🔹 Redirigir al home
-        this.router.navigate(['/home']);
+      next: (usuario) => {
+        if (usuario.rol === this.modo) {
+          localStorage.setItem('usuario', JSON.stringify(usuario));
+          localStorage.setItem('token', usuario.token);
+          this.router.navigate(['/home']);
+        } else {
+          this.errorMessage = `Este login es solo para ${this.modo === 'ADMIN' ? 'Administradores' : 'Empleados'}`;
+        }
       },
-      error: (err) => {
-        console.error('Error en login', err);
-        this.errorMessage = 'Credenciales inválidas';
-      }
+      error: () => this.errorMessage = 'Credenciales inválidas'
     });
   }
 }
