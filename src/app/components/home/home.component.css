@@ -1,23 +1,44 @@
-.card {
-  max-width: 400px;
-  margin: 2rem auto;
-  padding: 1.5rem;
+.home-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: linear-gradient(135deg, #3498db, #8e44ad);
+  font-family: Arial, sans-serif;
+}
+
+.welcome-card {
+  background: #fff;
+  padding: 2.5rem;
+  border-radius: 15px;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
   text-align: center;
-  border-radius: 10px;
-  background-color: #f8fafa;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  max-width: 400px;
 }
 
-button {
-  margin-top: 1rem;
-  padding: 0.5rem 1rem;
-  background-color: #1976d2;
-  border: none;
-  border-radius: 5px;
+.welcome-card h1 {
+  font-size: 1.8rem;
+  margin-bottom: 1rem;
+  color: #2c3e50;
+}
+
+.welcome-card p {
+  font-size: 1rem;
+  color: #555;
+  margin-bottom: 2rem;
+}
+
+.btn-login {
+  display: inline-block;
+  padding: 12px 25px;
+  background: #3498db;
   color: white;
-  cursor: pointer;
+  text-decoration: none;
+  font-size: 1.1rem;
+  border-radius: 8px;
+  transition: background 0.3s ease;
 }
 
-button:hover {
-  background-color: #125ca1;
+.btn-login:hover {
+  background: #2980b9;
 }

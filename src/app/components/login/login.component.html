@@ -11,7 +11,7 @@
 
   <!-- Formulario Administrador -->
   <div *ngIf="modo === 'ADMIN'; else empleadoForm" class="card">
-    <h2>Acceso Administrador</h2>
+    <h2>Administrador</h2>
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
       <input type="email" placeholder="Correo electrónico" formControlName="email" />
       <input type="password" placeholder="Contraseña" formControlName="password" />
@@ -23,7 +23,7 @@
   <!-- Formulario Empleado -->
   <ng-template #empleadoForm>
     <div class="card">
-      <h2>Acceso Empleado</h2>
+      <h2>Empleado</h2>
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
         <input type="email" placeholder="Correo electrónico" formControlName="email" />
         <input type="password" placeholder="Contraseña" formControlName="password" />
