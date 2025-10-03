@@ -1,5 +1,5 @@
 <div class="login-container">
-  <!-- Botones para cambiar de pestaña -->
+  <!-- Botones tipo pestañas -->
   <div class="tabs">
     <button [class.active]="modo === 'ADMIN'" (click)="cambiarModo('ADMIN')">
       Administrador
@@ -9,28 +9,27 @@
     </button>
   </div>
 
-  <!-- Contenido que se desliza -->
-  <div class="slider" [class.user]="modo === 'USER'">
-    <!-- Login Admin -->
-    <div class="form-box">
-      <h2>Login Administrador</h2>
-      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-        <input type="email" placeholder="Correo admin" formControlName="email" />
-        <input type="password" placeholder="Contraseña" formControlName="password" />
-        <button type="submit">Ingresar</button>
-      </form>
-      <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
-    </div>
-
-    <!-- Login Empleado -->
-    <div class="form-box">
-      <h2>Login Empleado</h2>
-      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-        <input type="email" placeholder="Correo empleado" formControlName="email" />
-        <input type="password" placeholder="Contraseña" formControlName="password" />
-        <button type="submit">Ingresar</button>
-      </form>
-      <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
-    </div>
+  <!-- Formulario Administrador -->
+  <div *ngIf="modo === 'ADMIN'; else empleadoForm" class="card">
+    <h2>Acceso Administrador</h2>
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <input type="email" placeholder="Correo electrónico" formControlName="email" />
+      <input type="password" placeholder="Contraseña" formControlName="password" />
+      <button type="submit" class="btn-admin">Ingresar</button>
+    </form>
+    <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
   </div>
+
+  <!-- Formulario Empleado -->
+  <ng-template #empleadoForm>
+    <div class="card">
+      <h2>Acceso Empleado</h2>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <input type="email" placeholder="Correo electrónico" formControlName="email" />
+        <input type="password" placeholder="Contraseña" formControlName="password" />
+        <button type="submit" class="btn-user">Ingresar</button>
+      </form>
+      <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+    </div>
+  </ng-template>
 </div>

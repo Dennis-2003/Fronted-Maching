@@ -1,62 +1,107 @@
+/* Fondo centrado */
 .login-container {
-  width: 300px;
-  margin: auto;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background: linear-gradient(135deg, #2c3e50, #4ca1af);
+  font-family: Arial, sans-serif;
+  color: #333;
 }
 
+/* Tarjeta */
+.card {
+  background: #fff;
+  padding: 2rem;
+  border-radius: 15px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  width: 350px;
+  text-align: center;
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+/* Pestañas */
 .tabs {
   display: flex;
-  justify-content: space-around;
-  margin-bottom: 15px;
+  gap: 10px;
+  margin-bottom: 20px;
 }
 
 .tabs button {
   flex: 1;
-  padding: 10px;
+  padding: 12px;
   border: none;
-  background: #eee;
+  border-radius: 8px;
+  background: #ddd;
   cursor: pointer;
+  transition: all 0.3s ease;
   font-weight: bold;
 }
 
 .tabs button.active {
-  background: #007bff;
+  background: #3498db;
   color: white;
 }
 
-.slider {
-  display: flex;
-  width: 200%;
-  transition: transform 0.5s ease-in-out;
-}
-
-.slider.user {
-  transform: translateX(-50%);
-}
-
-.form-box {
-  width: 50%;
-  padding: 20px;
-  box-sizing: border-box;
-}
-
+/* Inputs */
 input {
   display: block;
   width: 100%;
+  padding: 12px;
   margin: 10px 0;
-  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  outline: none;
+  transition: 0.3s;
 }
 
-button[type="submit"] {
-  width: 100%;
-  padding: 10px;
-  background: #28a745;
+input:focus {
+  border-color: #3498db;
+  box-shadow: 0 0 8px rgba(52, 152, 219, 0.4);
+}
+
+/* Botón administrador */
+.btn-admin {
+  background: #e74c3c;
   color: white;
   border: none;
+  padding: 12px;
+  width: 100%;
+  border-radius: 8px;
   cursor: pointer;
+  transition: background 0.3s ease;
 }
 
+.btn-admin:hover {
+  background: #c0392b;
+}
+
+/* Botón empleado */
+.btn-user {
+  background: #27ae60;
+  color: white;
+  border: none;
+  padding: 12px;
+  width: 100%;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.btn-user:hover {
+  background: #1e8449;
+}
+
+/* Mensaje de error */
 .error {
-  color: red;
   margin-top: 10px;
+  color: red;
+  font-size: 14px;
+}
+
+/* Animación */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
