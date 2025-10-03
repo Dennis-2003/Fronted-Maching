@@ -1,13 +1,15 @@
-<div class="home-container">
-  <h1>Bienvenido</h1>
+<div class="card">
+  <h2>Bienvenido</h2>
 
-  <div *ngIf="usuario; else noUsuario">
-    <p>Hola, <strong>{{ usuario.nombre }}</strong> 👋</p>
-    <p>Tu rol es: <strong>{{ usuario.rol }}</strong></p>
+  <div *ngIf="usuario$ | async as usuario; else noLogin">
+    <h2>Bienvenido {{ usuario.nombre }}</h2>
+    <p>Email: {{ usuario.email }}</p>
+    <p>Rol: {{ usuario.rol }}</p>
+
     <button (click)="logout()">Cerrar sesión</button>
   </div>
 
-  <ng-template #noUsuario>
+  <ng-template #noLogin>
     <p>No hay usuario logueado</p>
     <a routerLink="/login">Ir al login</a>
   </ng-template>

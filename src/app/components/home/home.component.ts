@@ -1,7 +1,8 @@
-import { AuthService } from './../../services/AuthService';
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { Observable } from 'rxjs';
+import { AuthService, Usuario } from '../../services/AuthService';
 
 @Component({
   selector: 'app-home',
@@ -10,13 +11,12 @@ import { Router } from '@angular/router';
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css']
 })
-export class HomeComponent implements OnInit {
-  usuario: any = null;
+export class HomeComponent {
+  usuario$: Observable<Usuario | null>;
 
-  constructor(private authService: AuthService, private router: Router) {}
-
-  ngOnInit(): void {
-    this.usuario = this.authService.getUsuario(); // ✅ ahora sí funciona
+  constructor(private authService: AuthService, private router: Router) {
+    // nos suscribimos al BehaviorSubject del servicio
+    this.usuario$ = this.authService.usuario$;
   }
 
   logout() {

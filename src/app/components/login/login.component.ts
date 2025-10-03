@@ -9,7 +9,7 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css'],
-  imports: [CommonModule, ReactiveFormsModule]  // 👈 importa aquí lo necesario
+  imports: [CommonModule, ReactiveFormsModule]
 })
 export class LoginComponent {
   loginForm: FormGroup;
@@ -32,9 +32,15 @@ export class LoginComponent {
     const credentials: LoginRequest = this.loginForm.value;
 
     this.authService.login(credentials).subscribe({
-      next: (usuario) => {
-        console.log('Usuario autenticado:', usuario);
-        this.router.navigate(['/']); // redirige al home o dashboard
+      next: (response) => {
+        console.log('Usuario autenticado:', response);
+
+        // 🔹 Guardar usuario y token en localStorage
+        localStorage.setItem('usuario', JSON.stringify(response));
+        localStorage.setItem('token', response.token);
+
+        // 🔹 Redirigir al home
+        this.router.navigate(['/home']);
       },
       error: (err) => {
         console.error('Error en login', err);
