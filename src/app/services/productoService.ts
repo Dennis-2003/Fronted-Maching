@@ -11,9 +11,9 @@ export interface Producto {
   precioCompra?: number;
   precioVenta?: number;
   stock: number;
-  stockMinimo?: number;
-  categoria?: string;
-  sede?: string;
+  stockMinimo?: string;
+  categoria?: { id?: number; nombre?: string };
+  sede?: { id?: number; nombre?: string };
 }
 
 @Injectable({
@@ -21,23 +21,24 @@ export interface Producto {
 })
 export class ProductoService {
   private apiUrl = 'http://localhost:9090/api/productos';
+  
   constructor(private http: HttpClient) {}
 
-   getProductos(): Observable<Producto[]> {
+    getProductos(): Observable<Producto[]> {
     return this.http.get<any>(this.apiUrl).pipe(
       map(res => res._embedded ? res._embedded.productoList : [])
     );
   }
-  crearProducto(producto: Producto): Observable<any> {
+
+  crearProducto(producto: any): Observable<any> {
     return this.http.post(this.apiUrl, producto);
   }
-   // Eliminar producto
+
   eliminarProducto(id: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/${id}`);
   }
-  // Actualizar producto
-  actualizarProducto(id: number, producto: Producto): Observable<any> {
+
+  actualizarProducto(id: number, producto: any): Observable<any> {
     return this.http.put(`${this.apiUrl}/${id}`, producto);
   }
-  
 }
