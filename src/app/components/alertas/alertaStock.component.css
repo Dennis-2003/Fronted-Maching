@@ -1,59 +1,89 @@
-/* Contenedor principal */
-.container {
+.alertas-container {
   max-width: 900px;
-  margin: 2rem auto;
-  padding: 0 1rem;
-  font-family: Arial, sans-serif;
-}
-
-/* Título */
-h1 {
-  text-align: center;
+  margin: 30px auto;
+  font-family: 'Segoe UI', sans-serif;
   color: #333;
-  margin-bottom: 2rem;
 }
 
-/* Tarjetas de alerta */
-.card {
-  border-radius: 8px;
-  padding: 1rem;
-  margin-bottom: 1rem;
-  box-shadow: 0 3px 6px rgba(0,0,0,0.1);
-  background-color: #f5f5f5;
-  transition: transform 0.2s;
+h2 {
+  text-align: center;
+  color: #222;
+  margin-bottom: 20px;
 }
 
-/* Efecto hover */
-.card:hover {
-  transform: translateY(-3px);
-}
-
-/* Alertas críticas */
-.card.critica {
-  border-left: 5px solid #e74c3c; /* rojo para críticas */
-  background-color: #fdecea;
-}
-
-/* Título de la alerta */
-.card h3 {
-  margin-top: 0;
-  margin-bottom: 0.5rem;
-  color: #2c3e50;
-}
-
-/* Mensaje de la alerta */
-.card p {
-  margin: 0.2rem 0;
+h3 {
+  margin-top: 25px;
   color: #555;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 5px;
 }
 
-/* Badge para alertas críticas */
-.badge {
-  display: inline-block;
-  padding: 0.2rem 0.5rem;
-  font-size: 0.8rem;
-  color: #fff;
-  background-color: #e74c3c;
-  border-radius: 4px;
-  margin-top: 0.5rem;
+.alertas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 10px;
+}
+
+.alerta-card {
+  padding: 18px 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.alerta-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 15px rgba(0,0,0,0.12);
+}
+
+.alerta-card.normal {
+  background-color: #f0f8ff;
+  border-left: 6px solid #1e90ff;
+}
+
+.alerta-card.critica {
+  background-color: #fff5f5;
+  border-left: 6px solid #ff4c4c;
+  animation: alertaParpadeo 1.5s infinite alternate;
+}
+
+@keyframes alertaParpadeo {
+  0% { background-color: #fff5f5; }
+  100% { background-color: #ffecec; }
+}
+
+.alerta-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.alerta-header i {
+  font-size: 18px;
+}
+
+.alerta-mensaje {
+  font-size: 14px;
+  color: #333;
+}
+
+.existencias {
+  margin-left: auto;
+  font-weight: normal;
+  font-size: 13px;
+  color: #666;
+}
+
+.cargando, .sin-alertas {
+  text-align: center;
+  margin: 15px 0;
+  color: #888;
+  font-style: italic;
+}
+
+.cargando i, .sin-alertas i {
+  margin-right: 6px;
 }

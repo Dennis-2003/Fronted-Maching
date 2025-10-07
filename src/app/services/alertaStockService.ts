@@ -10,17 +10,45 @@ export interface AlertaStock {
   stockMinimo: number;
 }
 
+// Tipo intermedio que refleja el JSON del backend
+interface AlertaStockDTOBackend {
+  id: number;
+  mensaje: string;
+  nombreProducto: string;
+  stock: number;
+  stockMinimo: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
-export class AlertaStockService {
+export class AlertastockService {
   private apiUrl = 'http://localhost:9090/api/alertas-stock';
 
   constructor(private http: HttpClient) {}
 
-  getAlertas(): Observable<AlertaStock[]> {
-    return this.http.get<any>(this.apiUrl).pipe(
-      map(res => res._incorporado ? res._incorporado.alertaStockDTOList : [])
-    );
-  }
+  // Todas las alertas
+ getAlertas(): Observable<AlertaStock[]> {
+  return this.http.get<any>(this.apiUrl).pipe(
+    map(res => (res._embedded?.alertaStockDTOList ?? []).map((a: any) => ({
+      id: a.id,
+      mensaje: a.mensaje,
+      nombreProducto: a.nombreProducto,
+      existencias: a.stock,
+      stockMinimo: a.stockMinimo
+    })))
+  );
+}
+
+getAlertasCriticas(): Observable<AlertaStock[]> {
+  return this.http.get<any>(`${this.apiUrl}/criticas`).pipe(
+    map(res => (res._embedded?.alertaStockDTOList ?? []).map((a: any) => ({
+      id: a.id,
+      mensaje: a.mensaje,
+      nombreProducto: a.nombreProducto,
+      existencias: a.stock,
+      stockMinimo: a.stockMinimo
+    })))
+  );
+}
 }

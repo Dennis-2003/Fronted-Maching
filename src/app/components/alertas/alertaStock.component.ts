@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AlertaStockService, AlertaStock } from '../../services/alertastockService';
+import { AlertastockService, AlertaStock } from '../../services/alertastockService';
 
 @Component({
   selector: 'app-alertas-stock',
@@ -11,19 +11,35 @@ import { AlertaStockService, AlertaStock } from '../../services/alertastockServi
 })
 export class AlertasStockComponent implements OnInit {
   alertas: AlertaStock[] = [];
-  cargando: boolean = true;
+  alertasCriticas: AlertaStock[] = [];
+  cargando = true;
 
-  constructor(private alertaService: AlertaStockService) {}
+  constructor(private alertaService: AlertastockService) {}
 
   ngOnInit(): void {
+    this.cargarAlertas();
+    this.cargarAlertasCriticas();
+  }
+
+  cargarAlertas(): void {
     this.alertaService.getAlertas().subscribe({
-      next: (data) => {
-        console.log('Alertas recibidas:', data); // 🔹 Debug
+      next: data => {
+        console.log('Alertas recibidas:', data);
         this.alertas = data;
+      },
+      error: err => console.error('Error al cargar alertas', err)
+    });
+  }
+
+  cargarAlertasCriticas(): void {
+    this.alertaService.getAlertasCriticas().subscribe({
+      next: data => {
+        console.log('Alertas críticas recibidas:', data);
+        this.alertasCriticas = data;
         this.cargando = false;
       },
-      error: (err) => {
-        console.error('Error al cargar alertas', err);
+      error: err => {
+        console.error('Error al cargar alertas críticas', err);
         this.cargando = false;
       }
     });

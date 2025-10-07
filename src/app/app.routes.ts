@@ -8,6 +8,6 @@ export const routes: Routes = [
   { path: 'home', component: HomeComponent },          // ruta para el Home
   { path: 'login', component: LoginComponent },        // ruta para Login
   { path: 'productos', component: ProductosComponent }, // ruta para Productos
-  { path: 'alertas', component: AlertasStockComponent },          // ruta para Alertas
+  { path: 'alertas', component: AlertasStockComponent }, // ruta para Alertas
   { path: '**', redirectTo: 'home' }                     // rutas no válidas → Home
 ];
