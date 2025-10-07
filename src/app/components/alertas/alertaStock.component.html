@@ -1,21 +1,41 @@
-<div *ngIf="cargando">Cargando alertas...</div>
+<div class="container">
+  <h1>Alertas de Stock</h1>
 
-<h2>Alertas de Stock</h2>
-<ul *ngIf="alertas.length > 0; else noAlertas">
-  <li *ngFor="let alerta of alertas">
-    {{ alerta.mensaje }} - Producto: {{ alerta.producto.nombre }} - Stock: {{ alerta.producto.stock }}
-  </li>
-</ul>
-<ng-template #noAlertas>
-  <p>No hay alertas disponibles.</p>
-</ng-template>
+  <!-- Loader -->
+  <div *ngIf="cargando" class="loader">
+    <p>Cargando alertas...</p>
+  </div>
 
-<h2>Alertas Críticas</h2>
-<ul *ngIf="alertasCriticas.length > 0; else noCriticas">
-  <li *ngFor="let alerta of alertasCriticas">
-    {{ alerta.mensaje }} - Producto: {{ alerta.producto.nombre }} - Stock: {{ alerta.producto.stock }}
-  </li>
-</ul>
-<ng-template #noCriticas>
-  <p>No hay alertas críticas.</p>
-</ng-template>
+  <!-- Alertas críticas -->
+  <div *ngIf="alertasCriticas.length > 0" class="alertas-criticas">
+    <h2>Alertas Críticas</h2>
+    <div class="grid">
+      <div *ngFor="let alerta of alertasCriticas" class="card critica">
+        <h3>{{ alerta.producto.nombre }}</h3>
+        <p><strong>Stock actual:</strong> {{ alerta.producto.stock }}</p>
+        <p><strong>Stock mínimo:</strong> {{ alerta.producto.stockMinimo }}</p>
+        <span class="badge">CRÍTICA</span>
+        <p class="mensaje">{{ alerta.mensaje || '¡Revisar producto!' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Otras alertas -->
+  <div *ngIf="alertas.length > 0" class="alertas-normales">
+    <h2>Alertas Generales</h2>
+    <div class="grid">
+      <div *ngFor="let alerta of alertas" class="card" [ngClass]="{'critica': esCritica(alerta)}">
+        <h3>{{ alerta.producto.nombre }}</h3>
+        <p><strong>Stock actual:</strong> {{ alerta.producto.stock }}</p>
+        <p><strong>Stock mínimo:</strong> {{ alerta.producto.stockMinimo }}</p>
+        <span *ngIf="esCritica(alerta)" class="badge">CRÍTICA</span>
+        <p class="mensaje">{{ alerta.mensaje || 'Sin mensaje adicional' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sin alertas -->
+  <div *ngIf="!cargando && alertas.length === 0" class="no-alertas">
+    <p>No hay alertas por mostrar.</p>
+  </div>
+</div>

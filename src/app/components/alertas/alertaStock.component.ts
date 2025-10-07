@@ -1,28 +1,28 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule,NgIf, NgForOf  } from '@angular/common';
+import { CommonModule, NgIf, NgForOf } from '@angular/common';
 import { AlertaStock, alertastockService } from '../../services/alertastockService';
 
 @Component({
   selector: 'app-alertas-stock',
   standalone: true,
-  imports: [CommonModule, NgIf, NgForOf], // agrega NgIf y NgForOf aquí
+  imports: [CommonModule, NgIf, NgForOf],
   templateUrl: './alertaStock.component.html',
   styleUrls: ['./alertaStock.component.css']
 })
 export class AlertasStockComponent implements OnInit {
   alertas: AlertaStock[] = [];
-  alertasCriticas: AlertaStock[] = [];
-  cargando: boolean = false;
+  cargando: boolean = true;
+
   constructor(private alertaService: alertastockService) {}
 
- ngOnInit(): void {
+  ngOnInit(): void {
     this.cargarAlertas();
-    this.cargarAlertasCriticas();
   }
+
   cargarAlertas(): void {
-    this.cargando = true;
     this.alertaService.getAlertas().subscribe({
-      next: (data) => {
+      next: (data: AlertaStock[]) => {
+        // Asegurarse de que data sea un array
         this.alertas = Array.isArray(data) ? data : [];
         this.cargando = false;
       },
@@ -32,16 +32,14 @@ export class AlertasStockComponent implements OnInit {
       }
     });
   }
-  cargarAlertasCriticas(): void {
-    this.alertaService.getAlertasCriticas().subscribe({
-      next: (data) => {
-        this.alertasCriticas = Array.isArray(data) ? data : [];
-      },
-      error: (err) => console.error('Error al cargar alertas críticas', err)
-    });
+
+  // Método para verificar si la alerta es crítica
+  esCritica(alerta: AlertaStock): boolean {
+    return alerta.producto.stock <= alerta.producto.stockMinimo;
   }
 
+  // Método para filtrar solo alertas críticas
+  get alertasCriticas(): AlertaStock[] {
+    return this.alertas.filter(a => this.esCritica(a));
+  }
 }
-
-
-
