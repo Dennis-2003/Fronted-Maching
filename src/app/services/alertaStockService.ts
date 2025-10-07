@@ -5,6 +5,7 @@ import { Observable, map } from 'rxjs';
 export interface Sede {
   id: number;
   nombre: string;
+  
 }
 
 export interface Producto {
@@ -19,6 +20,8 @@ export interface Producto {
 export interface AlertaStock {
   id: number;
   producto: Producto;
+  mensaje: string;   // <--- Agregado
+
 }
 
 @Injectable({

@@ -1,23 +1,21 @@
-<div class="alertas-container">
-  <h2>Alertas de Stock</h2>
+<div *ngIf="cargando">Cargando alertas...</div>
 
-  <section class="alertas">
-    <h3>Alertas Generales</h3>
-    <div *ngIf="alertas.length === 0" class="no-data">No hay alertas registradas.</div>
-    <ul>
-      <li *ngFor="let alerta of alertas">
-        {{ alerta.producto.nombre }} - Stock: {{ alerta.producto.stock }}
-      </li>
-    </ul>
-  </section>
+<h2>Alertas de Stock</h2>
+<ul *ngIf="alertas.length > 0; else noAlertas">
+  <li *ngFor="let alerta of alertas">
+    {{ alerta.mensaje }} - Producto: {{ alerta.producto.nombre }} - Stock: {{ alerta.producto.stock }}
+  </li>
+</ul>
+<ng-template #noAlertas>
+  <p>No hay alertas disponibles.</p>
+</ng-template>
 
-  <section class="criticas">
-    <h3>Alertas Críticas</h3>
-    <div *ngIf="criticas.length === 0" class="no-data">No hay alertas críticas.</div>
-    <ul>
-      <li *ngFor="let alerta of criticas" class="critica">
-        {{ alerta.producto.nombre }} - Stock: {{ alerta.producto.stock }} (Mínimo: {{ alerta.producto.stockMinimo }})
-      </li>
-    </ul>
-  </section>
-</div>
+<h2>Alertas Críticas</h2>
+<ul *ngIf="alertasCriticas.length > 0; else noCriticas">
+  <li *ngFor="let alerta of alertasCriticas">
+    {{ alerta.mensaje }} - Producto: {{ alerta.producto.nombre }} - Stock: {{ alerta.producto.stock }}
+  </li>
+</ul>
+<ng-template #noCriticas>
+  <p>No hay alertas críticas.</p>
+</ng-template>
