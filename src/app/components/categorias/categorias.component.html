@@ -1,0 +1,18 @@
+<div class="categorias-container">
+  <h2>Categorías de Productos</h2>
+
+  <div *ngIf="cargando" class="loading">
+    Cargando categorías...
+  </div>
+
+  <ul *ngIf="!cargando && categorias.length > 0">
+    <li *ngFor="let categoria of categorias">
+      <h3>{{ categoria.nombre }}</h3>
+      <p>{{ categoria.descripcion }}</p>
+    </li>
+  </ul>
+
+  <div *ngIf="!cargando && categorias.length === 0" class="no-data">
+    No hay categorías registradas.
+  </div>
+</div>
