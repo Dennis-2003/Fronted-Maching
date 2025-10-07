@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { alertastockService, AlertaStock } from '../../services/alertastockService';
 
 @Component({
-  selector: 'app-alertaStock',
+  selector: 'app-alertas',
   standalone: true,
   imports: [CommonModule],
   templateUrl: './alertaStock.component.html',
