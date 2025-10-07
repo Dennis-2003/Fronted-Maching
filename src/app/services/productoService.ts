@@ -25,10 +25,21 @@ export class ProductoService {
   constructor(private http: HttpClient) {}
 
     getProductos(): Observable<Producto[]> {
-    return this.http.get<any>(this.apiUrl).pipe(
-      map(res => res._embedded ? res._embedded.productoList : [])
-    );
-  }
+  return this.http.get<any>(this.apiUrl).pipe(
+    map(res => {
+      // Si el backend devuelve datos con "_incorporado"
+      if (res._incorporado && res._incorporado['lista de productos']) {
+        return res._incorporado['lista de productos'];
+      }
+      // Si el backend usa el formato HAL estándar (_embedded)
+      if (res._embedded && res._embedded.productoList) {
+        return res._embedded.productoList;
+      }
+      // Si no hay datos
+      return [];
+    })
+  );
+}
 
   crearProducto(producto: any): Observable<any> {
     return this.http.post(this.apiUrl, producto);
