@@ -1,15 +1,25 @@
 import { Component, OnInit } from '@angular/core';
 import { ClienteService, Cliente } from '../../services/clienteService';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
-import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
+import { MatCardModule } from '@angular/material/card';
 
 @Component({
   selector: 'app-clientes',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatTableModule, MatButtonModule, MatInputModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatTableModule,
+    MatButtonModule,
+    MatInputModule,
+    MatIconModule,
+    MatCardModule
+  ],
   templateUrl: './clientes.component.html',
   styleUrls: ['./clientes.component.css']
 })
@@ -30,7 +40,7 @@ export class ClientesComponent implements OnInit {
   cargarClientes(): void {
     this.clienteService.getClientes().subscribe({
       next: data => {
-        this.clientes = data; // ahora sí vendrán todos los clientes
+        this.clientes = data;
         this.cargando = false;
       },
       error: err => {

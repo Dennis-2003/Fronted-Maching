@@ -1,64 +1,35 @@
-.clientes-dashboard {
+.clientes-container {
   max-width: 900px;
-  margin: 40px auto;
+  margin: 20px auto;
   padding: 20px;
-  background: #f7f9fc;
-  border-radius: 12px;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-  font-family: 'Roboto', sans-serif;
+  font-family: Arial, sans-serif;
 }
 
-.titulo {
-  text-align: center;
-  color: #3f51b5;
-  margin-bottom: 30px;
-  font-weight: 500;
-}
-
-.cliente-form {
+.form-cliente {
   display: flex;
-  gap: 20px;
+  gap: 10px;
+  margin-bottom: 20px;
   flex-wrap: wrap;
-  margin-bottom: 30px;
 }
 
-.mat-form-field {
+.form-cliente input {
   flex: 1 1 200px;
-}
-
-button[mat-raised-button] {
-  align-self: flex-end;
-  margin-top: 10px;
-}
-
-table {
-  width: 100%;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-th.mat-header-cell {
-  background-color: #3f51b5;
-  color: white;
-  font-weight: 500;
-}
-
-td.mat-cell {
+  padding: 8px;
   font-size: 14px;
 }
 
-.mat-elevation-z8 {
-  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+.form-cliente button {
+  padding: 8px 16px;
+  font-size: 14px;
+  cursor: pointer;
 }
 
-.cargando,
-.sin-clientes {
-  text-align: center;
-  color: #888;
-  margin-top: 20px;
-  font-size: 16px;
+.cards-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 15px;
 }
 
-.mat-icon {
-  vertical-align: middle;
+.cliente-card {
+  padding: 10px;
 }

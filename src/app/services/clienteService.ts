@@ -5,8 +5,8 @@ import { Observable, map } from 'rxjs';
 export interface Cliente {
   id?: number;
   nombre: string;
-  email?: string;
-  telefono?: string;
+  email: string;
+  telefono: string;
 }
 
 @Injectable({
@@ -17,18 +17,23 @@ export class ClienteService {
 
   constructor(private http: HttpClient) {}
 
-  getClientes(): Observable<Cliente[]> {
-    return this.http.get<any>(this.apiUrl).pipe(
-      map(res => res._incorporado?.listadeclientes ?? []),
-      map((clientes: any[]) =>
-        clientes.map(c => ({
-          id: c.id,
-          nombre: c.nombre,
-          email: c['correo electrónico'] ?? '',
-          telefono: c['teléfono'] ?? ''
-        }))
-      )
-    );
+ getClientes(): Observable<Cliente[]> {
+  return this.http.get<any>(this.apiUrl).pipe(
+    map(res => {
+      const lista = res._incorporado?.listadeclientes ?? [];
+      return lista.map((c: any) => ({
+        id: c.id,
+        nombre: c.nombre,
+        email: c['correo electrónico'] ?? c.email ?? '',
+        telefono: c['teléfono'] ?? c.telefono ?? ''
+      }));
+    })
+  );
+}
+
+
+  getClientePorId(id: number): Observable<Cliente> {
+    return this.http.get<Cliente>(`${this.apiUrl}/${id}`);
   }
 
   agregarCliente(cliente: Cliente): Observable<Cliente> {
