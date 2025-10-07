@@ -9,27 +9,46 @@
     </button>
   </div>
 
-  <!-- Formulario Administrador -->
-  <div *ngIf="modo === 'ADMIN'; else empleadoForm" class="card">
-    <h2>Administrador</h2>
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-      <input type="email" placeholder="Correo electrónico" formControlName="email" />
-      <input type="password" placeholder="Contraseña" formControlName="password" />
-      <button type="submit" class="btn-admin">Ingresar</button>
-    </form>
-    <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
-  </div>
-
-  <!-- Formulario Empleado -->
-  <ng-template #empleadoForm>
+  <!-- Formulario Administrador o Empleado -->
+  @if (modo === 'ADMIN') {
+    <div class="card">
+      <h2>Administrador</h2>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <input
+          type="email"
+          placeholder="Correo electrónico"
+          formControlName="email"
+        />
+        <input
+          type="password"
+          placeholder="Contraseña"
+          formControlName="password"
+        />
+        <button type="submit" class="btn-admin">Ingresar</button>
+      </form>
+      @if (errorMessage) {
+        <p class="error">{{ errorMessage }}</p>
+      }
+    </div>
+  } @else {
     <div class="card">
       <h2>Empleado</h2>
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-        <input type="email" placeholder="Correo electrónico" formControlName="email" />
-        <input type="password" placeholder="Contraseña" formControlName="password" />
+        <input
+          type="email"
+          placeholder="Correo electrónico"
+          formControlName="email"
+        />
+        <input
+          type="password"
+          placeholder="Contraseña"
+          formControlName="password"
+        />
         <button type="submit" class="btn-user">Ingresar</button>
       </form>
-      <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+      @if (errorMessage) {
+        <p class="error">{{ errorMessage }}</p>
+      }
     </div>
-  </ng-template>
+  }
 </div>
