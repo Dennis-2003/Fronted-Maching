@@ -1,1 +1,24 @@
-<p>clientes works!</p>
+<div class="clientes-container">
+  <h2>Gestión de Clientes</h2>
+
+  <form (ngSubmit)="agregarCliente()" class="formulario-cliente">
+    <h3>Agregar nuevo cliente</h3>
+    <input type="text" [(ngModel)]="nuevoCliente.nombre" name="nombre" placeholder="Nombre" required />
+    <input type="text" [(ngModel)]="nuevoCliente.apellido" name="apellido" placeholder="Apellido" required />
+    <input type="email" [(ngModel)]="nuevoCliente.correo" name="correo" placeholder="Correo" />
+    <input type="text" [(ngModel)]="nuevoCliente.telefono" name="telefono" placeholder="Teléfono" />
+    <button type="submit">Agregar Cliente</button>
+  </form>
+
+  <h3>Lista de clientes</h3>
+  <div *ngIf="cargando">Cargando clientes...</div>
+  <ul *ngIf="!cargando && clientes.length > 0">
+    <li *ngFor="let cliente of clientes">
+      {{ cliente.nombre }} {{ cliente.apellido }} - {{ cliente.correo }} - {{ cliente.telefono }}
+      <button (click)="eliminarCliente(cliente.id)">Eliminar</button>
+    </li>
+  </ul>
+  <div *ngIf="!cargando && clientes.length === 0">
+    No hay clientes registrados.
+  </div>
+</div>
