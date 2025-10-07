@@ -1,19 +1,19 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AlertaStockService, AlertaStock } from '../../services/alertastockService';
+import { alertastockService, AlertaStock } from '../../services/alertastockService';
 
 @Component({
-  selector: 'app-alertas-stockStock',
+  selector: 'app-alertaStock',
   standalone: true,
   imports: [CommonModule],
   templateUrl: './alertaStock.component.html',
   styleUrls: ['./alertaStock.component.css']
 })
-export class AlertasStockComponent implements OnInit {
+export class alertastockComponent implements OnInit {
   alertas: AlertaStock[] = [];
   criticas: AlertaStock[] = [];
 
-  constructor(private alertaService: AlertaStockService) {}
+  constructor(private alertaService: alertastockService) {}
 
   ngOnInit(): void {
     this.cargarAlertas();

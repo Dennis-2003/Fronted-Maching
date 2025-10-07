@@ -17,7 +17,7 @@ export interface AlertaStock {
 @Injectable({
   providedIn: 'root'
 })
-export class AlertaStockService {
+export class alertastockService {
   private apiUrl = 'http://localhost:9090/api/alertas-stock';
 
   constructor(private http: HttpClient) {}
