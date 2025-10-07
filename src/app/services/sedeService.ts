@@ -11,9 +11,11 @@ export class sedeService {
 
   constructor(private http: HttpClient) {}
  getSedes(): Observable<any[]> {
-    return this.http.get<any>(this.apiUrl).pipe(
-      map(res => res._embedded ? res._embedded.sedeList : res)
-    );
-  }
-
+  return this.http.get<any>(this.apiUrl).pipe(
+    map(res => {
+      const sedesObj = res._embedded ? res._embedded.sedeList : res;
+      return Array.isArray(sedesObj) ? sedesObj : Object.values(sedesObj);
+    })
+  );
+}
 }

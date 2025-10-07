@@ -1,0 +1,51 @@
+<div class="alertas-container">
+  <h2>Alertas de Stock</h2>
+
+  <!-- Tabla de todas las alertas -->
+  <h3>Lista de alertas</h3>
+  <table class="tabla-alertas">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Producto</th>
+        <th>Stock Actual</th>
+        <th>Stock Mínimo</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let alerta of alertas">
+        <td>{{ alerta.id }}</td>
+        <td>{{ alerta.producto.nombre }}</td>
+        <td>{{ alerta.producto.stock }}</td>
+        <td>{{ alerta.producto.stockMinimo }}</td>
+      </tr>
+      <tr *ngIf="alertas.length === 0">
+        <td colspan="4" class="no-data">No hay alertas registradas.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Tabla de alertas críticas -->
+  <h3>Alertas Críticas (Stock <= Stock Mínimo)</h3>
+  <table class="tabla-criticas">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Producto</th>
+        <th>Stock Actual</th>
+        <th>Stock Mínimo</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let alerta of criticas">
+        <td>{{ alerta.id }}</td>
+        <td>{{ alerta.producto.nombre }}</td>
+        <td>{{ alerta.producto.stock }}</td>
+        <td>{{ alerta.producto.stockMinimo }}</td>
+      </tr>
+      <tr *ngIf="criticas.length === 0">
+        <td colspan="4" class="no-data">No hay alertas críticas.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

@@ -3,7 +3,6 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-
 export interface Producto {
   id?: number;
   nombre: string;
@@ -24,22 +23,39 @@ export class ProductoService {
   
   constructor(private http: HttpClient) {}
 
-    getProductos(): Observable<Producto[]> {
-  return this.http.get<any>(this.apiUrl).pipe(
-    map(res => {
-      // Si el backend devuelve datos con "_incorporado"
-      if (res._incorporado && res._incorporado['lista de productos']) {
-        return res._incorporado['lista de productos'];
-      }
-      // Si el backend usa el formato HAL estándar (_embedded)
-      if (res._embedded && res._embedded.productoList) {
-        return res._embedded.productoList;
-      }
-      // Si no hay datos
-      return [];
-    })
-  );
-}
+  getProductos(): Observable<Producto[]> {
+    return this.http.get<any>(this.apiUrl).pipe(
+      map(res => {
+        console.log('📦 Respuesta completa del backend:', res);
+
+        // ✅ Caso 1: backend devuelve "_incorporado" con "lista de productos"
+        if (res._incorporado && res._incorporado['lista de productos']) {
+          const productos = res._incorporado['lista de productos'];
+
+          // Normalizamos los nombres de campos
+          return productos.map((p: any) => ({
+            id: p.id,
+            nombre: p.nombre,
+            descripcion: p.descripcion,
+            precioCompra: p.precioCompra,
+            precioVenta: p.precioVenta,
+            stock: p.existencias, // 👈 backend usa "existencias"
+            stockMinimo: p.stockMinimo,
+            categoria: p.categoria,
+            sede: p.sede
+          }));
+        }
+
+        // ✅ Caso 2: formato HAL estándar
+        if (res._embedded && res._embedded.productoList) {
+          return res._embedded.productoList;
+        }
+
+        // Si no hay productos
+        return [];
+      })
+    );
+  }
 
   crearProducto(producto: any): Observable<any> {
     return this.http.post(this.apiUrl, producto);

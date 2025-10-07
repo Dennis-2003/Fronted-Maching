@@ -81,9 +81,10 @@
     <div class="form-group">
       <label for="sede">Sede</label>
       <select id="sede" [(ngModel)]="nuevoProducto.sedeId" name="sedeId">
-        <option value="">Seleccione una sede</option>
-        <option *ngFor="let s of sedes" [value]="s.id">{{ s.nombre }}</option>
-      </select>
+  <option value="">Seleccione una sede</option>
+  <option *ngFor="let s of sedes" [value]="s.id">{{ s.nombre }}</option>
+</select>
+
     </div>
 
     <button type="submit" class="btn-agregar">Agregar</button>
