@@ -1,4 +1,3 @@
-
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
@@ -7,6 +6,12 @@ export interface Categoria {
   id: number;
   nombre: string;
   descripcion: string;
+}
+
+interface CategoriaBackend {
+  _embedded?: {
+    categoriaList: Categoria[];
+  };
 }
 
 @Injectable({
@@ -18,8 +23,8 @@ export class CategoriaService {
   constructor(private http: HttpClient) {}
 
   getCategorias(): Observable<Categoria[]> {
-    return this.http.get<any>(this.apiUrl).pipe(
-      map(res => res._incorporado?.categoriaList ?? [])
+    return this.http.get<CategoriaBackend>(this.apiUrl).pipe(
+      map(res => res._embedded?.categoriaList ?? [])
     );
   }
 }

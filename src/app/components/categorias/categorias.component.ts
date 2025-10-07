@@ -9,7 +9,7 @@ import { CategoriaService, Categoria } from '../../services/categoriaService';
   templateUrl: './categorias.component.html',
   styleUrls: ['./categorias.component.css']
 })
-export class CategoriasComponent implements OnInit { // <- Nombre de clase con mayúscula
+export class CategoriasComponent implements OnInit {
   categorias: Categoria[] = [];
   cargando = true;
 
@@ -21,7 +21,7 @@ export class CategoriasComponent implements OnInit { // <- Nombre de clase con m
 
   cargarCategorias(): void {
     this.categoriaService.getCategorias().subscribe({
-      next: (data: Categoria[]) => {
+      next: (data) => {
         console.log('Categorías recibidas:', data);
         this.categorias = data;
         this.cargando = false;
