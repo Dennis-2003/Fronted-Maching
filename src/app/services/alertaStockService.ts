@@ -2,11 +2,18 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 
+export interface Sede {
+  id: number;
+  nombre: string;
+}
+
 export interface Producto {
   id: number;
   nombre: string;
   stock: number;
   stockMinimo: number;
+  sede?: Sede; // <- Aquí se agrega la relación con Sede
+
 }
 
 export interface AlertaStock {
