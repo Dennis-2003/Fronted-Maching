@@ -1,60 +1,64 @@
-.clientes-container {
-  max-width: 700px;
-  margin: 20px auto;
-  padding: 15px;
-  border-radius: 10px;
-  background-color: #f8f9fa;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+.clientes-dashboard {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 20px;
+  background: #f7f9fc;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  font-family: 'Roboto', sans-serif;
 }
 
-.formulario-cliente input {
-  display: block;
-  width: 100%;
-  margin: 5px 0;
-  padding: 8px;
-  border-radius: 5px;
-  border: 1px solid #ccc;
+.titulo {
+  text-align: center;
+  color: #3f51b5;
+  margin-bottom: 30px;
+  font-weight: 500;
 }
 
-.formulario-cliente button {
-  margin-top: 10px;
-  padding: 8px 15px;
-  background-color: #007bff;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-}
-
-.formulario-cliente button:hover {
-  background-color: #0056b3;
-}
-
-ul {
-  list-style: none;
-  padding: 0;
-}
-
-li {
-  background: #ffffff;
-  margin-bottom: 10px;
-  padding: 10px 15px;
-  border-left: 4px solid #28a745;
-  border-radius: 5px;
+.cliente-form {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
 }
 
-li button {
-  background-color: #dc3545;
+.mat-form-field {
+  flex: 1 1 200px;
+}
+
+button[mat-raised-button] {
+  align-self: flex-end;
+  margin-top: 10px;
+}
+
+table {
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+th.mat-header-cell {
+  background-color: #3f51b5;
   color: white;
-  border: none;
-  padding: 5px 10px;
-  border-radius: 5px;
-  cursor: pointer;
+  font-weight: 500;
 }
 
-li button:hover {
-  background-color: #a71d2a;
+td.mat-cell {
+  font-size: 14px;
+}
+
+.mat-elevation-z8 {
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+.cargando,
+.sin-clientes {
+  text-align: center;
+  color: #888;
+  margin-top: 20px;
+  font-size: 16px;
+}
+
+.mat-icon {
+  vertical-align: middle;
 }

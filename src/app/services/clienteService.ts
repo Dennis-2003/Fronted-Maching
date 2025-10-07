@@ -3,11 +3,10 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 
 export interface Cliente {
-  id: number;
+  id?: number;
   nombre: string;
-  apellido: string;
-  correo: string;
-  telefono: string;
+  email?: string;
+  telefono?: string;
 }
 
 @Injectable({
@@ -20,12 +19,16 @@ export class ClienteService {
 
   getClientes(): Observable<Cliente[]> {
     return this.http.get<any>(this.apiUrl).pipe(
-      map(res => res._incorporado?.clienteList ?? [])
+      map(res => res._incorporado?.listadeclientes ?? []),
+      map((clientes: any[]) =>
+        clientes.map(c => ({
+          id: c.id,
+          nombre: c.nombre,
+          email: c['correo electrónico'] ?? '',
+          telefono: c['teléfono'] ?? ''
+        }))
+      )
     );
-  }
-
-  getClientePorId(id: number): Observable<Cliente> {
-    return this.http.get<Cliente>(`${this.apiUrl}/${id}`);
   }
 
   agregarCliente(cliente: Cliente): Observable<Cliente> {
