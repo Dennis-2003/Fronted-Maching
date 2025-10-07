@@ -10,13 +10,15 @@
   <div *ngIf="alertasCriticas.length > 0" class="alertas-criticas">
     <h2>Alertas Críticas</h2>
     <div class="grid">
-      <div *ngFor="let alerta of alertasCriticas" class="card critica">
-        <h3>{{ alerta.producto.nombre }}</h3>
-        <p><strong>Stock actual:</strong> {{ alerta.producto.stock }}</p>
-        <p><strong>Stock mínimo:</strong> {{ alerta.producto.stockMinimo }}</p>
-        <span class="badge">CRÍTICA</span>
-        <p class="mensaje">{{ alerta.mensaje || '¡Revisar producto!' }}</p>
-      </div>
+      <ng-container *ngFor="let alerta of alertasCriticas">
+        <div class="card critica">
+          <h3>{{ alerta.producto.nombre }}</h3>
+          <p><strong>Stock actual:</strong> {{ alerta.producto.stock }}</p>
+          <p><strong>Stock mínimo:</strong> {{ alerta.producto.stockMinimo }}</p>
+          <span class="badge">CRÍTICA</span>
+          <p class="mensaje">{{ alerta.mensaje || '¡Revisar producto!' }}</p>
+        </div>
+      </ng-container>
     </div>
   </div>
 
@@ -24,13 +26,14 @@
   <div *ngIf="alertas.length > 0" class="alertas-normales">
     <h2>Alertas Generales</h2>
     <div class="grid">
-      <div *ngFor="let alerta of alertas" class="card" [ngClass]="{'critica': esCritica(alerta)}">
-        <h3>{{ alerta.producto.nombre }}</h3>
-        <p><strong>Stock actual:</strong> {{ alerta.producto.stock }}</p>
-        <p><strong>Stock mínimo:</strong> {{ alerta.producto.stockMinimo }}</p>
-        <span *ngIf="esCritica(alerta)" class="badge">CRÍTICA</span>
-        <p class="mensaje">{{ alerta.mensaje || 'Sin mensaje adicional' }}</p>
-      </div>
+      <ng-container *ngFor="let alerta of alertas">
+        <div class="card" [ngClass]="{'critica': esCritica(alerta)}" *ngIf="!esCritica(alerta)">
+          <h3>{{ alerta.producto.nombre }}</h3>
+          <p><strong>Stock actual:</strong> {{ alerta.producto.stock }}</p>
+          <p><strong>Stock mínimo:</strong> {{ alerta.producto.stockMinimo }}</p>
+          <p class="mensaje">{{ alerta.mensaje || 'Sin mensaje adicional' }}</p>
+        </div>
+      </ng-container>
     </div>
   </div>
 
