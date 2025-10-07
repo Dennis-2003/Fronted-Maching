@@ -20,7 +20,7 @@ export interface Producto {
   providedIn: 'root'
 })
 export class ProductoService {
-  private apiUrl = 'http://localhost:9090/productos';
+  private apiUrl = 'http://localhost:9090/api/productos';
   constructor(private http: HttpClient) {}
 
    getProductos(): Observable<Producto[]> {
