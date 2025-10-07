@@ -1,11 +1,11 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule, NgIf, NgForOf } from '@angular/common';
+import { CommonModule, } from '@angular/common';
 import { AlertaStock, alertastockService } from '../../services/alertastockService';
 
 @Component({
   selector: 'app-alertas-stock',
   standalone: true,
-  imports: [CommonModule, NgIf, NgForOf],
+  imports: [CommonModule],
   templateUrl: './alertaStock.component.html',
   styleUrls: ['./alertaStock.component.css']
 })
