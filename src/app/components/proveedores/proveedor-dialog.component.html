@@ -1,0 +1,61 @@
+<h2 mat-dialog-title>
+  <mat-icon color="primary">store</mat-icon>
+  {{ form.get('nombre')?.value ? 'Editar Proveedor' : 'Nuevo Proveedor' }}
+</h2>
+
+<mat-dialog-content [formGroup]="form" class="dialog-content">
+  <form>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Nombre</mat-label>
+      <input matInput formControlName="nombre" placeholder="Ej. Comercial Andina" />
+      <mat-error *ngIf="form.get('nombre')?.hasError('required')">
+        El nombre es obligatorio
+      </mat-error>
+      <mat-error *ngIf="form.get('nombre')?.hasError('maxlength')">
+        Máximo 100 caracteres
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>RUC</mat-label>
+      <input matInput formControlName="ruc" placeholder="Ej. 20605487931" />
+      <mat-error *ngIf="form.get('ruc')?.hasError('required')">
+        El RUC es obligatorio
+      </mat-error>
+      <mat-error *ngIf="form.get('ruc')?.hasError('pattern')">
+        El RUC debe tener 11 dígitos
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Teléfono</mat-label>
+      <input matInput formControlName="telefono" placeholder="Ej. 987654321" />
+      <mat-error *ngIf="form.get('telefono')?.hasError('required')">
+        El teléfono es obligatorio
+      </mat-error>
+      <mat-error *ngIf="form.get('telefono')?.hasError('maxlength')">
+        Máximo 15 caracteres
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Dirección</mat-label>
+      <textarea matInput formControlName="direccion" placeholder="Ej. Av. Los Olivos 123"></textarea>
+      <mat-error *ngIf="form.get('direccion')?.hasError('required')">
+        La dirección es obligatoria
+      </mat-error>
+      <mat-error *ngIf="form.get('direccion')?.hasError('maxlength')">
+        Máximo 200 caracteres
+      </mat-error>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancelar()" color="warn">
+    <mat-icon>cancel</mat-icon> Cancelar
+  </button>
+  <button mat-raised-button color="primary" (click)="guardar()" [disabled]="form.invalid">
+    <mat-icon>save</mat-icon> Guardar
+  </button>
+</mat-dialog-actions>
