@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductoService, Producto } from '../../services/productoService';
-import { sedeService } from '../../services/sedeService';
+import { SedeService as sedeService } from '../../services/sedeService';
 @Component({
   selector: 'app-productos',
   standalone: true,
