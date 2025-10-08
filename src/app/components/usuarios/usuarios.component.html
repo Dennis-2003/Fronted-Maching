@@ -1,0 +1,41 @@
+<div class="usuario-container">
+  <h2>Usuarios</h2>
+
+  <!-- Mensaje de carga -->
+  <div *ngIf="loading" class="loading">Cargando usuarios...</div>
+
+  <!-- Mensaje de error -->
+  <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
+
+  <!-- Tabla de usuarios -->
+  <table *ngIf="!loading && usuarios.length > 0" class="usuario-table">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Email</th>
+        <th>Rol</th>
+        <th>Sede</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let usuario of usuarios">
+        <td>{{ usuario.nombre }}</td>
+        <td>{{ usuario.email }}</td>
+        <td>{{ usuario.rol }}</td>
+        <td>{{ usuario.sede?.nombre || 'No asignada' }}</td>
+        <td>
+          <button class="delete-btn"
+                  (click)="eliminarUsuario(usuario.id)">
+            Eliminar
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Mensaje si no hay usuarios -->
+  <div *ngIf="!loading && usuarios.length === 0" class="no-data">
+    No hay usuarios disponibles.
+  </div>
+</div>
