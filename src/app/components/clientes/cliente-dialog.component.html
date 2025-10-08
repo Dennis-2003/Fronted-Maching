@@ -1,0 +1,47 @@
+<h2 mat-dialog-title class="titulo-dialogo">
+  <mat-icon>person_add</mat-icon> Registrar Cliente
+</h2>
+
+<div mat-dialog-content>
+  <form [formGroup]="form" class="form-cliente">
+    <mat-form-field appearance="outline" class="campo">
+      <mat-label>Nombre</mat-label>
+      <input matInput placeholder="Ingrese el nombre" formControlName="nombre" />
+      <mat-icon matSuffix>person</mat-icon>
+      <mat-error *ngIf="form.get('nombre')?.hasError('required')">
+        El nombre es obligatorio
+      </mat-error>
+      <mat-error *ngIf="form.get('nombre')?.hasError('maxlength')">
+        Máximo 100 caracteres
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="campo">
+      <mat-label>Email</mat-label>
+      <input matInput placeholder="ejemplo@gmail.com" formControlName="email" />
+      <mat-icon matSuffix>email</mat-icon>
+      <mat-error *ngIf="form.get('email')?.hasError('email')">
+        Ingrese un correo válido
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="campo">
+      <mat-label>Teléfono</mat-label>
+      <input matInput placeholder="Ingrese el teléfono" formControlName="telefono" />
+      <mat-icon matSuffix>phone</mat-icon>
+      <mat-error *ngIf="form.get('telefono')?.hasError('maxlength')">
+        Máximo 20 caracteres
+      </mat-error>
+    </mat-form-field>
+  </form>
+</div>
+
+<div mat-dialog-actions align="end">
+  <button mat-stroked-button color="warn" (click)="cancelar()">
+    <mat-icon>close</mat-icon> Cancelar
+  </button>
+
+  <button mat-flat-button color="primary" [disabled]="form.invalid" (click)="guardar()">
+    <mat-icon>save</mat-icon> Guardar
+  </button>
+</div>

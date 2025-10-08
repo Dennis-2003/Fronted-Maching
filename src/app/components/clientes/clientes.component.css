@@ -1,35 +1,53 @@
-.clientes-container {
-  max-width: 900px;
-  margin: 20px auto;
-  padding: 20px;
-  font-family: Arial, sans-serif;
+/* src/app/components/clientes/clientes.component.css */
+.clientes-root {
+  max-width: 1000px;
+  margin: 24px auto;
+  padding: 18px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.06);
 }
 
-.form-cliente {
+.header {
   display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
-.form-cliente input {
-  flex: 1 1 200px;
-  padding: 8px;
-  font-size: 14px;
+.header h2 {
+  margin: 0;
+  font-weight: 600;
+  color: #1f2937;
 }
 
-.form-cliente button {
-  padding: 8px 16px;
-  font-size: 14px;
-  cursor: pointer;
+.loading, .no-data {
+  text-align: center;
+  color: #6b7280;
+  padding: 20px 0;
 }
 
-.cards-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 15px;
+.table-wrap {
+  overflow: auto;
 }
 
-.cliente-card {
-  padding: 10px;
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th.mat-header-cell {
+  text-align: left;
+  font-weight: 600;
+  color: #374151;
+}
+
+td.mat-cell {
+  color: #111827;
+}
+
+/* botón flotante estético */
+button[mat-flat-button] mat-icon {
+  margin-right: 6px;
 }
