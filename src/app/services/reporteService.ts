@@ -1,8 +1,31 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+export interface Reporte {
+  producto: string;
+  cantidad: number;
+  precioCompra: number;
+  precioVenta: number;
+  ganancia: number;
+  fecha: string;
+}
 
 @Injectable({
   providedIn: 'root'
 })
-export class Reporte {
-  
+export class ReporteService {
+  private apiUrl = 'http://localhost:9090/api/reportes';
+
+  constructor(private http: HttpClient) {}
+
+  obtenerReporte(mes: number, anio: number): Observable<Reporte[]> {
+    return this.http.get<Reporte[]>(`${this.apiUrl}?mes=${mes}&anio=${anio}`);
+  }
+
+  descargarExcel(mes: number, anio: number): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/excel?mes=${mes}&anio=${anio}`, {
+      responseType: 'blob'
+    });
+  }
 }
