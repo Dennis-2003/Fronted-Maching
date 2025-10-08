@@ -1,11 +1,11 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule,NgIf } from '@angular/common';  // 🔹 Necesario
 import { StockService, StockActual } from '../../services/stockService';
+import { CommonModule } from '@angular/common'; 
 
 @Component({
   selector: 'app-stock',
-  standalone: true,       // ⚡ Componente independiente
-  imports: [CommonModule, NgIf], // 🔹 Permite usar *ngIf y *ngFor
+  standalone: true,
+  imports: [CommonModule],
   templateUrl: './stock.component.html',
   styleUrls: ['./stock.component.css']
 })
@@ -35,12 +35,10 @@ export class StockComponent implements OnInit {
         this.loading = false;
       }
     });
-    
   }
-  
 
   deleteStock(id?: number): void {
-    if (!id) return;
+    if (!id) return; 
     if (!confirm('¿Está seguro de eliminar este stock?')) return;
 
     this.stockService.deleteStock(id).subscribe({
@@ -52,11 +50,12 @@ export class StockComponent implements OnInit {
         alert('No se pudo eliminar el stock.');
       }
     });
-    
   }
+
+  // Cambia el color de la fila según la cantidad
   getRowColor(cantidad: number): string {
-  if (cantidad < 5) return '#f8d7da';   // rojo claro
-  if (cantidad <= 10) return '#fff3cd'; // naranja claro
-  return '#d4edda';                      // verde claro
-}
+    if (cantidad === 0) return '#f8d7da';      // rojo para agotado
+    if (cantidad < 5) return '#fff3cd';        // amarillo para poco stock
+    return '#d4edda';                          // verde para suficiente
+  }
 }

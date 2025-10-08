@@ -1,7 +1,7 @@
 <div class="stock-container">
   <h2>Stock Actual</h2>
 
-  <!-- Indicador de carga -->
+  <!-- Mensaje de carga -->
   <div *ngIf="loading" class="loading">Cargando stock...</div>
 
   <!-- Mensaje de error -->
@@ -18,7 +18,7 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let item of stock">
+      <tr *ngFor="let item of stock" [ngStyle]="{'background-color': getRowColor(item.cantidad)}">
         <td>{{ item.producto.nombre }}</td>
         <td>{{ item.sede.nombre }}</td>
         <td>{{ item.cantidad }}</td>
