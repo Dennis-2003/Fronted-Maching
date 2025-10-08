@@ -5,6 +5,7 @@ import { ProductosComponent } from './components/productos/productos.component';
 import { AlertasStockComponent } from './components/alertas/alertaStock.component';
 import { CategoriasComponent} from './components/categorias/categorias.component';
 import { ClientesComponent } from './components/clientes/clientes.component';
+import { ProveedoresComponent } from './components/proveedores/proveedores.component';
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' }, // cuando entras a `/` redirige a `/home`
   { path: 'home', component: HomeComponent },          // ruta para el Home
@@ -13,5 +14,6 @@ export const routes: Routes = [
   { path: 'alertas', component: AlertasStockComponent }, // ruta para Alertas
   { path: 'categorias', component: CategoriasComponent }, // ruta para Categorías
   { path: 'clientes', component: ClientesComponent },     // ruta para Clientes
+  { path: 'proveedores', component: ProveedoresComponent }, // ruta para Proveedores
   { path: '**', redirectTo: 'home' }                     // rutas no válidas → Home
 ];
