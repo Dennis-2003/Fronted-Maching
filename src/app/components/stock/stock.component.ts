@@ -1,8 +1,11 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';  // 🔹 Necesario
 import { StockService, StockActual } from '../../services/stockService';
 
 @Component({
   selector: 'app-stock',
+  standalone: true,       // ⚡ Componente independiente
+  imports: [CommonModule], // 🔹 Permite usar *ngIf y *ngFor
   templateUrl: './stock.component.html',
   styleUrls: ['./stock.component.css']
 })
@@ -32,10 +35,12 @@ export class StockComponent implements OnInit {
         this.loading = false;
       }
     });
+    
   }
+  
 
   deleteStock(id?: number): void {
-    if (!id) return; 
+    if (!id) return;
     if (!confirm('¿Está seguro de eliminar este stock?')) return;
 
     this.stockService.deleteStock(id).subscribe({
@@ -47,5 +52,11 @@ export class StockComponent implements OnInit {
         alert('No se pudo eliminar el stock.');
       }
     });
+    
   }
+  getRowColor(cantidad: number): string {
+  if (cantidad < 5) return '#f8d7da';   // rojo claro
+  if (cantidad <= 10) return '#fff3cd'; // naranja claro
+  return '#d4edda';                      // verde claro
+}
 }

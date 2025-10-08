@@ -1,3 +1,4 @@
+/* Contenedor principal */
 .stock-container {
   max-width: 900px;
   margin: 20px auto;
@@ -5,12 +6,14 @@
   font-family: Arial, sans-serif;
 }
 
+/* Título */
 h2 {
   text-align: center;
   margin-bottom: 20px;
   color: #333;
 }
 
+/* Mensajes de carga, error y sin datos */
 .loading, .error, .no-data {
   text-align: center;
   margin: 15px 0;
@@ -21,6 +24,7 @@ h2 {
   color: #d32f2f;
 }
 
+/* Tabla */
 .stock-table {
   width: 100%;
   border-collapse: collapse;
@@ -46,6 +50,7 @@ h2 {
   transition: 0.3s;
 }
 
+/* Botón eliminar */
 .delete-btn {
   background-color: #f44336;
   border: none;
@@ -64,7 +69,20 @@ h2 {
   cursor: not-allowed;
 }
 
-/* Responsive */
+/* Colores por cantidad */
+.stock-table tbody tr[style*="#f8d7da"] {
+  background-color: #f8d7da; /* rojo claro */
+}
+
+.stock-table tbody tr[style*="#fff3cd"] {
+  background-color: #fff3cd; /* naranja claro */
+}
+
+.stock-table tbody tr[style*="#d4edda"] {
+  background-color: #d4edda; /* verde claro */
+}
+
+/* Responsive: tablas en móviles */
 @media (max-width: 600px) {
   .stock-table thead {
     display: none;
