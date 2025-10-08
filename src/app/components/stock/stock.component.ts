@@ -1,11 +1,11 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';  // 🔹 Necesario
+import { CommonModule,NgIf } from '@angular/common';  // 🔹 Necesario
 import { StockService, StockActual } from '../../services/stockService';
 
 @Component({
   selector: 'app-stock',
   standalone: true,       // ⚡ Componente independiente
-  imports: [CommonModule], // 🔹 Permite usar *ngIf y *ngFor
+  imports: [CommonModule, NgIf], // 🔹 Permite usar *ngIf y *ngFor
   templateUrl: './stock.component.html',
   styleUrls: ['./stock.component.css']
 })
