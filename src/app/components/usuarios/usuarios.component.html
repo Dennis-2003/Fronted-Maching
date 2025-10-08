@@ -1,5 +1,5 @@
-<div class="usuario-container">
-  <h2>Usuarios</h2>
+<div class="usuarios-container">
+  <h2>Lista de Usuarios</h2>
 
   <!-- Mensaje de carga -->
   <div *ngIf="loading" class="loading">Cargando usuarios...</div>
@@ -8,25 +8,25 @@
   <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
 
   <!-- Tabla de usuarios -->
-  <table *ngIf="!loading && usuarios.length > 0" class="usuario-table">
+  <table *ngIf="!loading && usuarios.length > 0" class="usuarios-table">
     <thead>
       <tr>
+        <th>ID</th>
         <th>Nombre</th>
         <th>Email</th>
         <th>Rol</th>
-        <th>Sede</th>
         <th>Acciones</th>
       </tr>
     </thead>
     <tbody>
       <tr *ngFor="let usuario of usuarios">
+        <td>{{ usuario.id }}</td>
         <td>{{ usuario.nombre }}</td>
         <td>{{ usuario.email }}</td>
         <td>{{ usuario.rol }}</td>
-        <td>{{ usuario.sede?.nombre || 'No asignada' }}</td>
         <td>
           <button class="delete-btn"
-                  (click)="eliminarUsuario(usuario.id)">
+                  (click)="usuario.id && eliminarUsuario(usuario.id)">
             Eliminar
           </button>
         </td>

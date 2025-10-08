@@ -1,57 +1,76 @@
-.usuario-container {
-  max-width: 900px;
+.usuarios-container {
+  max-width: 800px;
   margin: 20px auto;
   padding: 15px;
-  border: 1px solid #ccc;
-  border-radius: 10px;
-  background-color: #f9f9f9;
+  font-family: Arial, sans-serif;
 }
 
 h2 {
   text-align: center;
   margin-bottom: 20px;
+  color: #333;
 }
 
-.loading, .error, .no-data {
+.loading,
+.error,
+.no-data {
   text-align: center;
-  margin: 10px 0;
-  font-weight: bold;
+  margin: 15px 0;
+  font-size: 16px;
+}
+
+.loading {
+  color: #007bff;
 }
 
 .error {
-  color: red;
+  color: #dc3545;
 }
 
-.usuario-table {
+.no-data {
+  color: #6c757d;
+}
+
+.usuarios-table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 10px;
 }
 
-.usuario-table th, .usuario-table td {
+.usuarios-table th,
+.usuarios-table td {
   border: 1px solid #ddd;
-  padding: 8px;
+  padding: 10px;
   text-align: left;
 }
 
-.usuario-table th {
-  background-color: #4CAF50;
-  color: white;
+.usuarios-table th {
+  background-color: #f8f9fa;
+  color: #495057;
 }
 
-.usuario-table tr:nth-child(even) {
+.usuarios-table tr:nth-child(even) {
   background-color: #f2f2f2;
 }
 
+.usuarios-table tr:hover {
+  background-color: #e9ecef;
+}
+
 .delete-btn {
-  background-color: #e74c3c;
+  padding: 5px 10px;
+  background-color: #dc3545;
   color: white;
   border: none;
-  padding: 5px 10px;
-  border-radius: 5px;
+  border-radius: 4px;
   cursor: pointer;
 }
 
 .delete-btn:hover {
-  background-color: #c0392b;
+  background-color: #c82333;
+}
+
+.delete-btn:disabled {
+  background-color: #e0aeb2;
+  cursor: not-allowed;
 }
