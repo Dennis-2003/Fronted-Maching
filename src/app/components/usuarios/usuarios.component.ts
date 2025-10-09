@@ -1,84 +1,66 @@
 import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import {  UsuarioService } from '../../services/usuarioService';
+import { ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { UsuarioService, Usuario } from '../../services/usuarioService';
+
+
 
 @Component({
   selector: 'app-usuarios',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './usuarios.component.html',
-  styleUrls: ['./usuarios.component.css']
+  styleUrls: ['./usuarios.component.css'],
+  imports: [ReactiveFormsModule, CommonModule]
 })
 export class UsuariosComponent implements OnInit {
-  usuarios: Usuario[] = [];
-  mostrarForm = false;
-  usuarioForm: FormGroup;
 
-  modulosDisponibles = ['PRODUCTOS', 'ALERTAS', 'CATEGORIAS', 'CLIENTES', 'PROVEEDORES', 'REPORTES', 'STOCK', 'USUARIOS'];
+  usuarioForm!: FormGroup;
+  usuarios: any[] = [];
+  rolHeader = 'ADMIN'; // rol simulado
 
-  constructor(private usuarioService: UsuarioService, private fb: FormBuilder) {
+  constructor(private fb: FormBuilder, private usuarioService: UsuarioService) {}
+
+  ngOnInit(): void {
     this.usuarioForm = this.fb.group({
       nombre: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      rol: ['USER', Validators.required],
-      modulosPermitidos: [[]]  // Array para los módulos permitidos
+      password: ['', Validators.required],
+      rol: ['USER', Validators.required]
     });
+
+    this.listarUsuarios();
   }
 
-  ngOnInit(): void {
-    this.cargarUsuarios();
+  listarUsuarios() {
+    this.usuarioService.listarUsuarios().subscribe(
+      usuarios => this.usuarios = usuarios,
+      error => console.error(error)
+    );
   }
 
-  cargarUsuarios(): void {
-    this.usuarioService.listarUsuarios().subscribe(data => {
-      this.usuarios = data;
-    });
-  }
-
-  toggleForm(): void {
-    this.mostrarForm = !this.mostrarForm;
-  }
-
-  crearUsuario(): void {
+  crearUsuario() {
     if (this.usuarioForm.invalid) return;
 
-    this.usuarioService.crearUsuario(this.usuarioForm.value).subscribe(() => {
-      this.cargarUsuarios();
-      this.usuarioForm.reset({ rol: 'USER', modulosPermitidos: [] });
-      this.mostrarForm = false;
+    const nuevoUsuario = {
+      nombre: this.usuarioForm.value.nombre,
+      email: this.usuarioForm.value.email,
+      password: this.usuarioForm.value.password,
+      rol: this.usuarioForm.value.rol
+    };
+
+    this.usuarioService.crearUsuario(nuevoUsuario, this.rolHeader).subscribe({
+      next: usuario => {
+        this.usuarios.push(usuario);
+        this.usuarioForm.reset({ rol: 'USER' });
+      },
+      error: err => console.error(err)
     });
   }
 
-  eliminarUsuario(id: number): void {
-    this.usuarioService.eliminarUsuario(id).subscribe(() => this.cargarUsuarios());
-  }
-
-  actualizarModulos(usuario: Usuario, modulos: string[]): void {
-    if (this.usuarioService.actualizarModulos) {
-      this.usuarioService.actualizarModulos(usuario.id, modulos).subscribe(() => {
-        usuario.modulosPermitidos = modulos;
-      });
-    }
-  }
-
-  toggleModulo(usuario: Usuario, modulo: string): void {
-    const modulos = usuario.modulosPermitidos || [];
-    if (modulos.includes(modulo)) {
-      this.actualizarModulos(usuario, modulos.filter(m => m !== modulo));
-    } else {
-      this.actualizarModulos(usuario, [...modulos, modulo]);
-    }
-  }
-
-  onCheckboxChange(event: any) {
-    const modulos = this.usuarioForm.get('modulosPermitidos')?.value || [];
-    if (event.target.checked) {
-      modulos.push(event.target.value);
-    } else {
-      const index = modulos.indexOf(event.target.value);
-      if (index !== -1) modulos.splice(index, 1);
-    }
-    this.usuarioForm.get('modulosPermitidos')?.setValue(modulos);
+  eliminarUsuario(id: number) {
+    this.usuarioService.eliminarUsuario(id).subscribe({
+      next: () => this.usuarios = this.usuarios.filter(u => u.id !== id),
+      error: err => console.error(err)
+    });
   }
 }

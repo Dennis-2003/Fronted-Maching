@@ -1,27 +1,58 @@
-<div>
-  <label for="nombre">Nombre:</label>
-  <input 
-    id="nombre" 
-    formControlName="nombre" 
-    placeholder="Nombre completo" 
-    title="Nombre completo del usuario" 
-    aria-label="Nombre completo del usuario">
-</div>
+<div class="container">
+  <h2>Usuarios</h2>
 
-<div>
-  <label for="email">Email:</label>
-  <input 
-    id="email" 
-    formControlName="email" 
-    placeholder="Correo electrónico" 
-    title="Correo electrónico del usuario" 
-    aria-label="Correo electrónico del usuario">
-</div>
+  <!-- Formulario para crear usuario -->
+  <form [formGroup]="usuarioForm" (ngSubmit)="crearUsuario()">
+    <div class="form-group">
+      <label for="nombre">Nombre:</label>
+      <input id="nombre" type="text" class="form-control" formControlName="nombre" />
+    </div>
 
-<div>
-  <label for="rol">Rol:</label>
-  <select id="rol" formControlName="rol" title="Rol del usuario" aria-label="Rol del usuario">
-    <option value="USER">Empleado</option>
-    <option value="ADMIN">Administrador</option>
-  </select>
+    <div class="form-group">
+      <label for="email">Email:</label>
+      <input id="email" type="email" class="form-control" formControlName="email" />
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password:</label>
+      <input id="password" type="password" class="form-control" formControlName="password" />
+    </div>
+
+    <div class="form-group">
+      <label for="rol">Rol:</label>
+      <select id="rol" class="form-control" formControlName="rol">
+        <option value="USER">USER</option>
+        <option value="ADMIN">ADMIN</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary" [disabled]="usuarioForm.invalid">Crear Usuario</button>
+  </form>
+
+  <hr />
+
+  <!-- Lista de usuarios -->
+  <h3>Lista de Usuarios</h3>
+  <table class="table table-bordered table-striped">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Email</th>
+        <th>Rol</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let usuario of usuarios">
+        <td>{{ usuario.id }}</td>
+        <td>{{ usuario.nombre }}</td>
+        <td>{{ usuario.email }}</td>
+        <td>{{ usuario.rol }}</td>
+        <td>
+          <button class="btn btn-danger btn-sm" (click)="eliminarUsuario(usuario.id)">Eliminar</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
 </div>
