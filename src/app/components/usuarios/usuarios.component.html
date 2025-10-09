@@ -1,41 +1,27 @@
-<div class="usuarios-container">
-  <h2>Lista de Usuarios</h2>
+<div>
+  <label for="nombre">Nombre:</label>
+  <input 
+    id="nombre" 
+    formControlName="nombre" 
+    placeholder="Nombre completo" 
+    title="Nombre completo del usuario" 
+    aria-label="Nombre completo del usuario">
+</div>
 
-  <!-- Mensaje de carga -->
-  <div *ngIf="loading" class="loading">Cargando usuarios...</div>
+<div>
+  <label for="email">Email:</label>
+  <input 
+    id="email" 
+    formControlName="email" 
+    placeholder="Correo electrónico" 
+    title="Correo electrónico del usuario" 
+    aria-label="Correo electrónico del usuario">
+</div>
 
-  <!-- Mensaje de error -->
-  <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
-
-  <!-- Tabla de usuarios -->
-  <table *ngIf="!loading && usuarios.length > 0" class="usuarios-table">
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Nombre</th>
-        <th>Email</th>
-        <th>Rol</th>
-        <th>Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let usuario of usuarios">
-        <td>{{ usuario.id }}</td>
-        <td>{{ usuario.nombre }}</td>
-        <td>{{ usuario.email }}</td>
-        <td>{{ usuario.rol }}</td>
-        <td>
-          <button class="delete-btn"
-                  (click)="usuario.id && eliminarUsuario(usuario.id)">
-            Eliminar
-          </button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-
-  <!-- Mensaje si no hay usuarios -->
-  <div *ngIf="!loading && usuarios.length === 0" class="no-data">
-    No hay usuarios disponibles.
-  </div>
+<div>
+  <label for="rol">Rol:</label>
+  <select id="rol" formControlName="rol" title="Rol del usuario" aria-label="Rol del usuario">
+    <option value="USER">Empleado</option>
+    <option value="ADMIN">Administrador</option>
+  </select>
 </div>

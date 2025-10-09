@@ -6,7 +6,8 @@ export interface Usuario {
   id: number;
   nombre: string;
   email: string;
-  rol: string;
+  rol: 'ADMIN' | 'USER';
+  modulosPermitidos?: string[]; // módulos habilitados
 }
 
 @Injectable({
@@ -39,5 +40,9 @@ export class UsuarioService {
   eliminarUsuario(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
-  
+
+  // Actualizar módulos permitidos
+  actualizarModulos(id: number, modulos: string[]): Observable<Usuario> {
+    return this.http.put<Usuario>(`${this.apiUrl}/${id}/modulos`, modulos);
+  }
 }
