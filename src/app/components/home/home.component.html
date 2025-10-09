@@ -1,16 +1,10 @@
 <div class="home-container">
   <div class="welcome-card">
     <h1>Bienvenido</h1>
-    <h2>Sistema de Inventario</h2>
+    <h1>Sistema de Inventario</h1>
     <p>Gestiona tus productos, ventas y clientes de manera fácil y rápida.</p>
 
-    <div *ngIf="usuario$ | async as usuario; else noUsuario">
-      <p class="usuario">Usuario actual: {{ usuario.nombre }}</p>
-      <button class="btn-logout" (click)="logout()">Cerrar sesión</button>
-    </div>
-
-    <ng-template #noUsuario>
-      <a routerLink="/login" class="btn-login">Iniciar sesión</a>
-    </ng-template>
+    <!-- ESTE ENLACE ES EL IMPORTANTE -->
+    <a routerLink="/login" class="btn-login">Iniciar sesión</a>
   </div>
 </div>
