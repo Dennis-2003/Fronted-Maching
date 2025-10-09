@@ -14,12 +14,19 @@
   box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
   text-align: center;
   max-width: 400px;
+  width: 90%;
 }
 
 .welcome-card h1 {
   font-size: 1.8rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
   color: #2c3e50;
+}
+
+.welcome-card h2 {
+  font-size: 1.4rem;
+  margin-bottom: 1rem;
+  color: #34495e;
 }
 
 .welcome-card p {
@@ -28,17 +35,35 @@
   margin-bottom: 2rem;
 }
 
-.btn-login {
+.usuario {
+  font-weight: bold;
+  color: #27ae60;
+  margin-bottom: 1rem;
+}
+
+.btn-login,
+.btn-logout {
   display: inline-block;
   padding: 12px 25px;
   background: #3498db;
   color: white;
   text-decoration: none;
   font-size: 1.1rem;
+  border: none;
   border-radius: 8px;
   transition: background 0.3s ease;
+  cursor: pointer;
 }
 
-.btn-login:hover {
+.btn-login:hover,
+.btn-logout:hover {
   background: #2980b9;
+}
+
+.btn-logout {
+  background: #e74c3c;
+}
+
+.btn-logout:hover {
+  background: #c0392b;
 }
