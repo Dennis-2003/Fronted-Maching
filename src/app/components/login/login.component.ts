@@ -3,7 +3,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { CommonModule } from '@angular/common';
 import { AuthService, LoginRequest } from '../../services/AuthService';
 import { Router } from '@angular/router';
-import Swal from 'sweetalert2'; // 👈 Importamos SweetAlert2
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-login',
@@ -38,21 +38,19 @@ export class LoginComponent {
     this.authService.login(credentials).subscribe({
       next: (usuario) => {
         if (usuario.rol === this.modo) {
-          // 🔹 Guardamos datos del usuario
           localStorage.setItem('usuario', JSON.stringify(usuario));
           localStorage.setItem('token', usuario.token);
 
-          // 🔹 Mostramos mensaje bonito con SweetAlert2
           Swal.fire({
             icon: 'success',
             title: `¡Bienvenido ${usuario.nombre}!`,
             text: `Has iniciado sesión como ${usuario.rol}`,
             showConfirmButton: false,
             timer: 2000
+          }).then(() => {
+            this.router.navigate(['/dashboard']);
           });
 
-          // 🔹 Redirigimos al panel principal
-          this.router.navigate(['/home']);
         } else {
           this.errorMessage = `Este login es solo para ${this.modo === 'ADMIN' ? 'Administradores' : 'Empleados'}`;
         }
