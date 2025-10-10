@@ -12,9 +12,9 @@ import { UsuariosComponent } from './components/usuarios/usuarios.component';
 import { Bienvenida } from './pages/bienvenida/bienvenida.component';
 
 export const routes: Routes = [
-  { path: 'bienvenida', component: Bienvenida },
-  { path: '', redirectTo: 'login', pathMatch: 'full' },
 
+  { path: '', redirectTo: 'bienvenida', pathMatch: 'full' },
+  { path: 'bienvenida', component: Bienvenida },
   { path: 'login', component: LoginComponent },
 
   {
