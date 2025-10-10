@@ -9,17 +9,28 @@ import { ProveedoresComponent } from './components/proveedores/proveedores.compo
 import { ReporteComponent } from './components/reportes/reportes.component';
 import { StockComponent } from './components/stock/stock.component';
 import { UsuariosComponent } from './components/usuarios/usuarios.component';
+import { DashboardComponent } from './components/dashboard/dashboard.component';
 export const routes: Routes = [
-  { path: '', redirectTo: 'home', pathMatch: 'full' }, // cuando entras a `/` redirige a `/home`
-  { path: 'home', component: HomeComponent },          // ruta para el Home
-  { path: 'login', component: LoginComponent },        // ruta para Login
-  { path: 'productos', component: ProductosComponent }, // ruta para Productos
-  { path: 'alertas', component: AlertasStockComponent }, // ruta para Alertas
-  { path: 'categorias', component: CategoriasComponent }, // ruta para Categorías
-  { path: 'clientes', component: ClientesComponent },     // ruta para Clientes
-  { path: 'proveedores', component: ProveedoresComponent }, // ruta para Proveedores
-  { path: 'reportes', component: ReporteComponent },       // ruta para Reportes
-  { path: 'stock', component: StockComponent },           // ruta para Stock
-  { path: 'usuarios', component: UsuariosComponent },       // ruta para Usuarios
-  { path: '**', redirectTo: 'home' }                     // rutas no válidas → Home
+  { path: '', redirectTo: 'home', pathMatch: 'full' },
+  { path: 'home', component: HomeComponent },
+  { path: 'login', component: LoginComponent },
+
+  // 🔹 Rutas del Dashboard
+  {
+    path: 'dashboard',
+    component: DashboardComponent,
+    children: [
+      { path: 'productos', component: ProductosComponent },
+      { path: 'alertas', component: AlertasStockComponent },
+      { path: 'categorias', component: CategoriasComponent },
+      { path: 'clientes', component: ClientesComponent },
+      { path: 'proveedores', component: ProveedoresComponent },
+      { path: 'reportes', component: ReporteComponent },
+      { path: 'stock', component: StockComponent },
+      { path: 'usuarios', component: UsuariosComponent },
+      { path: '', redirectTo: 'productos', pathMatch: 'full' } // ruta por defecto dentro del dashboard
+    ]
+  },
+
+  { path: '**', redirectTo: 'home' }
 ];

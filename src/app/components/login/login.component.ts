@@ -2,8 +2,7 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { AuthService, LoginRequest } from '../../services/AuthService';
-import { Router } from '@angular/router'; // 👈 IMPORTANTE
-
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-login',
@@ -15,9 +14,13 @@ import { Router } from '@angular/router'; // 👈 IMPORTANTE
 export class LoginComponent {
   loginForm: FormGroup;
   errorMessage = '';
-  modo: 'ADMIN' | 'USER' = 'ADMIN'; // 🔹 empieza en modo admin
+  modo: 'ADMIN' | 'USER' = 'ADMIN'; // 🔹 modo inicial
 
-  constructor(private fb: FormBuilder, private authService: AuthService, private router: Router) {
+  constructor(
+    private fb: FormBuilder,
+    private authService: AuthService,
+    private router: Router
+  ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required]
@@ -27,7 +30,7 @@ export class LoginComponent {
   cambiarModo(m: 'ADMIN' | 'USER') {
     this.modo = m;
     this.errorMessage = '';
-    this.loginForm.reset(); // limpiamos
+    this.loginForm.reset();
   }
 
   onSubmit(): void {
@@ -40,12 +43,14 @@ export class LoginComponent {
         if (usuario.rol === this.modo) {
           localStorage.setItem('usuario', JSON.stringify(usuario));
           localStorage.setItem('token', usuario.token);
-          this.router.navigate(['/home']);
+
+          // 🔹 Aquí cambiamos '/home' por '/dashboard'
+          this.router.navigate(['/dashboard']);
         } else {
           this.errorMessage = `Este login es solo para ${this.modo === 'ADMIN' ? 'Administradores' : 'Empleados'}`;
         }
       },
-      error: () => this.errorMessage = 'Credenciales inválidas'
+      error: () => (this.errorMessage = 'Credenciales inválidas')
     });
   }
 }
