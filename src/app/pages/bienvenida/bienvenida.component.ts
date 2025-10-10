@@ -9,4 +9,4 @@ import { CommonModule } from '@angular/common';
   templateUrl: './bienvenida.component.html',
   styleUrls: ['./bienvenida.component.css']
 })
-export class BienvenidaComponent { }  // 👈 Nombre correcto
+export class BienvenidaComponent { } 
