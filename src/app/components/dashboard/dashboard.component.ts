@@ -1,51 +1,62 @@
 import { Component } from '@angular/core';
+import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
-import { AuthService, Usuario } from '../../services/AuthService';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
   imports: [CommonModule, RouterModule],
-  templateUrl: './dashboard.component.html',
-  styleUrls: ['./dashboard.component.css']
-})
-export class DashboardComponent {
-  usuario$: Observable<Usuario | null>;
+  template: `
+  <div class="dashboard-container">
+    <aside class="sidebar">
+      <h3>Menú</h3>
+      <ul>
+        <li><a routerLink="productos" routerLinkActive="active">Productos</a></li>
+        <li><a routerLink="alertas" routerLinkActive="active">Alertas</a></li>
+        <li><a routerLink="categorias" routerLinkActive="active">Categorías</a></li>
+        <li><a routerLink="clientes" routerLinkActive="active">Clientes</a></li>
+        <li><a routerLink="proveedores" routerLinkActive="active">Proveedores</a></li>
+        <li><a routerLink="reportes" routerLinkActive="active">Reportes</a></li>
+        <li><a routerLink="stock" routerLinkActive="active">Stock</a></li>
+        <li><a routerLink="usuarios" routerLinkActive="active">Usuarios</a></li>
+      </ul>
+    </aside>
 
-  menuItems: any[] = [];
-
-  constructor(private authService: AuthService, private router: Router) {
-    this.usuario$ = this.authService.usuario$;
-  }
-
-  ngOnInit() {
-    const usuario = this.authService.getUsuario();
-
-    if (usuario?.rol === 'ADMIN') {
-      this.menuItems = [
-        { name: 'Productos', route: '/productos' },
-        { name: 'Clientes', route: '/clientes' },
-        { name: 'Categorías', route: '/categorias' },
-        { name: 'Proveedores', route: '/proveedores' },
-        { name: 'Alertas', route: '/alertas' },
-        { name: 'Stock', route: '/stock' },
-        { name: 'Usuarios', route: '/usuarios' },
-        { name: 'Reportes', route: '/reportes' },
-      ];
-    } else {
-      // Usuario normal (solo algunas opciones)
-      this.menuItems = [
-        { name: 'Productos', route: '/productos' },
-        { name: 'Clientes', route: '/clientes' },
-        { name: 'Stock', route: '/stock' },
-      ];
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+  `,
+  styles: [`
+    .dashboard-container {
+      display: flex;
+      height: 100vh;
     }
-  }
-
-  logout() {
-    this.authService.logout();
-    this.router.navigate(['/login']);
-  }
-}
+    .sidebar {
+      width: 220px;
+      background: #2d3436;
+      color: #fff;
+      padding: 20px;
+    }
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+    }
+    .sidebar li {
+      margin: 10px 0;
+    }
+    .sidebar a {
+      color: #dfe6e9;
+      text-decoration: none;
+    }
+    .sidebar a.active {
+      font-weight: bold;
+      color: #00cec9;
+    }
+    .content {
+      flex: 1;
+      padding: 20px;
+    }
+  `]
+})
+export class DashboardComponent {}

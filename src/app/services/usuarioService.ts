@@ -24,8 +24,14 @@ export class UsuarioService {
     return this.http.post<any>(`${this.apiUrl}/crear`, usuario, { headers });
   }
 
-  // Eliminar usuario
+  // ✅ Eliminar usuario (agregamos encabezado de rol)
   eliminarUsuario(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+    const rol = usuario?.rol || 'USER';
+
+    const headers = new HttpHeaders({ rol });
+
+    return this.http.delete<void>(`${this.apiUrl}/${id}`, { headers });
   }
 }
+
