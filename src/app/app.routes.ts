@@ -1,37 +1,36 @@
-import { Routes } from '@angular/router';
-import { LoginComponent } from './components/login/login.component';
-import { DashboardComponent } from './components/dashboard/dashboard.component';
-import { ProductosComponent } from './components/productos/productos.component';
-import { AlertasStockComponent } from './components/alertas/alertaStock.component';
-import { CategoriasComponent } from './components/categorias/categorias.component';
-import { ClientesComponent } from './components/clientes/clientes.component';
-import { ProveedoresComponent } from './components/proveedores/proveedores.component';
-import { ReporteComponent } from './components/reportes/reportes.component';
-import { StockComponent } from './components/stock/stock.component';
-import { UsuariosComponent } from './components/usuarios/usuarios.component';
-import { Bienvenida } from './pages/bienvenida/bienvenida.component';
+  import { Routes } from '@angular/router';
+  import { LoginComponent } from './components/login/login.component';
+  import { DashboardComponent } from './components/dashboard/dashboard.component';
+  import { ProductosComponent } from './components/productos/productos.component';
+  import { AlertasStockComponent } from './components/alertas/alertaStock.component';
+  import { CategoriasComponent } from './components/categorias/categorias.component';
+  import { ClientesComponent } from './components/clientes/clientes.component';
+  import { ProveedoresComponent } from './components/proveedores/proveedores.component';
+  import { ReporteComponent } from './components/reportes/reportes.component';
+  import { StockComponent } from './components/stock/stock.component';
+  import { UsuariosComponent } from './components/usuarios/usuarios.component';
+  import { BienvenidaComponent } from './pages/bienvenida/bienvenida.component';
+  export const routes: Routes = [
 
-export const routes: Routes = [
+    { path: '', redirectTo: 'bienvenida', pathMatch: 'full' },
+    { path: 'bienvenida', component: BienvenidaComponent },
+    { path: 'login', component: LoginComponent },
 
-  { path: '', redirectTo: 'bienvenida', pathMatch: 'full' },
-  { path: 'bienvenida', component: Bienvenida },
-  { path: 'login', component: LoginComponent },
+    {
+      path: 'dashboard',
+      component: DashboardComponent,
+      children: [
+        { path: '', redirectTo: 'productos', pathMatch: 'full' },
+        { path: 'productos', component: ProductosComponent },
+        { path: 'alertas', component: AlertasStockComponent },
+        { path: 'categorias', component: CategoriasComponent },
+        { path: 'clientes', component: ClientesComponent },
+        { path: 'proveedores', component: ProveedoresComponent },
+        { path: 'reportes', component: ReporteComponent },
+        { path: 'stock', component: StockComponent },
+        { path: 'usuarios', component: UsuariosComponent },
+      ],
+    },
 
-  {
-    path: 'dashboard',
-    component: DashboardComponent,
-    children: [
-      { path: '', redirectTo: 'productos', pathMatch: 'full' },
-      { path: 'productos', component: ProductosComponent },
-      { path: 'alertas', component: AlertasStockComponent },
-      { path: 'categorias', component: CategoriasComponent },
-      { path: 'clientes', component: ClientesComponent },
-      { path: 'proveedores', component: ProveedoresComponent },
-      { path: 'reportes', component: ReporteComponent },
-      { path: 'stock', component: StockComponent },
-      { path: 'usuarios', component: UsuariosComponent },
-    ],
-  },
-
-  { path: '**', redirectTo: 'login' }
-];
+    { path: '**', redirectTo: 'login' }
+  ];
