@@ -1,5 +1,13 @@
 <div class="login-wrapper">
+  <!-- Fondo animado -->
+  <div class="background-animation"></div>
+
   <div class="login-card">
+    <!-- Logo -->
+    <div class="logo">
+      <img src="assets/logo.png" alt="Logo" />
+    </div>
+
     <h2 class="title">Bienvenido</h2>
     <p class="subtitle">Inicia sesión como <strong>{{ modo === 'ADMIN' ? 'Administrador' : 'Empleado' }}</strong></p>
 
@@ -23,14 +31,13 @@
           required
         />
         <span class="toggle" (click)="mostrarPassword = !mostrarPassword">
-          <i class="material-icons">
-            {{ mostrarPassword ? 'visibility_off' : 'visibility' }}
-          </i>
+          <i class="material-icons">{{ mostrarPassword ? 'visibility_off' : 'visibility' }}</i>
         </span>
       </div>
 
-      <button type="submit" class="btn-login">
-        Ingresar
+      <button type="submit" class="btn-login" [disabled]="cargando">
+        <span *ngIf="!cargando">Ingresar</span>
+        <span *ngIf="cargando" class="spinner"></span>
       </button>
 
       @if (errorMessage) {
