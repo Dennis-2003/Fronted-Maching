@@ -1,1 +1,53 @@
-<p>ventas works!</p>
+<div class="venta-container">
+  <h2>Registrar nueva venta</h2>
+
+  <form [formGroup]="ventaForm" (ngSubmit)="registrarVenta()" novalidate>
+    <div class="form-group">
+      <label for="clienteId">Cliente</label>
+      <input
+        id="clienteId"
+        type="text"
+        formControlName="clienteId"
+        placeholder="Ingrese ID del cliente"
+        aria-label="Cliente"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="usuarioId">Usuario</label>
+      <input
+        id="usuarioId"
+        type="text"
+        formControlName="usuarioId"
+        placeholder="Ingrese ID del usuario"
+        aria-label="Usuario"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="sedeId">Sede</label>
+      <input
+        id="sedeId"
+        type="text"
+        formControlName="sedeId"
+        placeholder="Ingrese ID de la sede"
+        aria-label="Sede"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="total">Total</label>
+      <input
+        id="total"
+        type="number"
+        formControlName="total"
+        placeholder="Monto total de la venta"
+        aria-label="Total de venta"
+      />
+    </div>
+
+    <button type="submit" [disabled]="ventaForm.invalid">
+      Registrar venta
+    </button>
+  </form>
+</div>

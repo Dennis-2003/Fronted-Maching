@@ -2,57 +2,41 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-
-
-// DTOs basados en el backend
-export interface DetalleVentaRequest {
-  productoId: number;
-  cantidad: number;
-  precioUnitario: number;
+export interface Venta {
+  id?: number;
+  fecha?: string;
+  total: number;
+  cliente?: any;
+  usuario?: any;
+  sede?: any;
 }
 
 export interface VentaRequest {
   clienteId: number;
   usuarioId: number;
   sedeId: number;
-  detalles: DetalleVentaRequest[];
-}
-
-export interface DetalleVentaResponse {
-  id: number;
-  productoNombre: string;
-  cantidad: number;
-  precioUnitario: number;
-  subtotal: number;
-}
-
-export interface VentaResponse {
-  id: number;
-  clienteNombre: string;
-  usuarioNombre: string;
-  sedeNombre: string;
-  total: number;
-  detalles: DetalleVentaResponse[];
+  detalles: any[];
 }
 
 @Injectable({
   providedIn: 'root'
 })
-export class VentasService {
-  private apiUrl = 'http://localhost:9090/api/ventas';
+export class VentaService {
+
+  private apiUrl = 'http://localhost:8080/api/ventas';
 
   constructor(private http: HttpClient) {}
 
-  listarVentas(): Observable<VentaResponse[]> {
-    return this.http.get<VentaResponse[]>(this.apiUrl);
+  listarVentas(): Observable<Venta[]> {
+    return this.http.get<Venta[]>(this.apiUrl);
   }
 
-  crearVenta(venta: VentaRequest): Observable<VentaResponse> {
-    return this.http.post<VentaResponse>(this.apiUrl, venta);
+  obtenerVenta(id: number): Observable<Venta> {
+    return this.http.get<Venta>(`${this.apiUrl}/${id}`);
   }
 
-  obtenerVenta(id: number): Observable<VentaResponse> {
-    return this.http.get<VentaResponse>(`${this.apiUrl}/${id}`);
+  crearVenta(request: VentaRequest): Observable<Venta> {
+    return this.http.post<Venta>(`${this.apiUrl}/crear`, request);
   }
 
   eliminarVenta(id: number): Observable<void> {
