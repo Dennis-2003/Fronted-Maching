@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { AuthService, LoginRequest } from '../../services/AuthService';
 import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
+import { AuthService, LoginRequest } from '../../services/AuthService';
 
 @Component({
   selector: 'app-login',
@@ -16,6 +16,7 @@ export class LoginComponent {
   loginForm: FormGroup;
   errorMessage = '';
   modo: 'ADMIN' | 'USER' = 'ADMIN';
+  mostrarPassword = false;
 
   constructor(private fb: FormBuilder, private authService: AuthService, private router: Router) {
     this.loginForm = this.fb.group({
@@ -28,6 +29,10 @@ export class LoginComponent {
     this.modo = m;
     this.errorMessage = '';
     this.loginForm.reset();
+  }
+
+  togglePasswordVisibility() {
+    this.mostrarPassword = !this.mostrarPassword;
   }
 
   onSubmit(): void {
@@ -46,16 +51,15 @@ export class LoginComponent {
             title: `¡Bienvenido ${usuario.nombre}!`,
             text: `Has iniciado sesión como ${usuario.rol}`,
             showConfirmButton: false,
-            timer: 2000
-          }).then(() => {
-            this.router.navigate(['/dashboard']);
+            timer: 2000,
           });
 
+          this.router.navigate(['/dashboard']);
         } else {
           this.errorMessage = `Este login es solo para ${this.modo === 'ADMIN' ? 'Administradores' : 'Empleados'}`;
         }
       },
-      error: () => this.errorMessage = 'Credenciales inválidas'
+      error: () => (this.errorMessage = 'Credenciales inválidas'),
     });
   }
 }

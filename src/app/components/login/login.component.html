@@ -1,54 +1,41 @@
-<div class="login-container">
-  <!-- Botones tipo pestañas -->
-  <div class="tabs">
-    <button [class.active]="modo === 'ADMIN'" (click)="cambiarModo('ADMIN')">
-      Administrador
-    </button>
-    <button [class.active]="modo === 'USER'" (click)="cambiarModo('USER')">
-      Empleado
-    </button>
-  </div>
+<div class="login-wrapper">
+  <div class="login-card">
+    <h2 class="title">Bienvenido</h2>
+    <p class="subtitle">Inicia sesión como <strong>{{ modo === 'ADMIN' ? 'Administrador' : 'Empleado' }}</strong></p>
 
-  <!-- Formulario Administrador o Empleado -->
-  @if (modo === 'ADMIN') {
-    <div class="card">
-      <h2>Administrador</h2>
-      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+    <!-- Selector de modo -->
+    <div class="mode-toggle">
+      <button [class.active]="modo === 'ADMIN'" (click)="cambiarModo('ADMIN')">Administrador</button>
+      <button [class.active]="modo === 'USER'" (click)="cambiarModo('USER')">Empleado</button>
+    </div>
+
+    <!-- Formulario -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      <div class="form-group">
+        <input type="email" placeholder="Correo electrónico" formControlName="email" required />
+      </div>
+
+      <div class="form-group password-field">
         <input
-          type="email"
-          placeholder="Correo electrónico"
-          formControlName="email"
-        />
-        <input
-          type="password"
+          [type]="mostrarPassword ? 'text' : 'password'"
           placeholder="Contraseña"
           formControlName="password"
+          required
         />
-        <button type="submit" class="btn-admin">Ingresar</button>
-      </form>
+        <span class="toggle" (click)="mostrarPassword = !mostrarPassword">
+          <i class="material-icons">
+            {{ mostrarPassword ? 'visibility_off' : 'visibility' }}
+          </i>
+        </span>
+      </div>
+
+      <button type="submit" class="btn-login">
+        Ingresar
+      </button>
+
       @if (errorMessage) {
-        <p class="error">{{ errorMessage }}</p>
+        <p class="error-message">{{ errorMessage }}</p>
       }
-    </div>
-  } @else {
-    <div class="card">
-      <h2>Empleado</h2>
-      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-        <input
-          type="email"
-          placeholder="Correo electrónico"
-          formControlName="email"
-        />
-        <input
-          type="password"
-          placeholder="Contraseña"
-          formControlName="password"
-        />
-        <button type="submit" class="btn-user">Ingresar</button>
-      </form>
-      @if (errorMessage) {
-        <p class="error">{{ errorMessage }}</p>
-      }
-    </div>
-  }
+    </form>
+  </div>
 </div>
