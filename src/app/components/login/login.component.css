@@ -1,30 +1,45 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
-
-:host {
-  font-family: 'Inter', sans-serif;
-}
-
 .login-wrapper {
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
   height: 100vh;
-  background: linear-gradient(135deg, #1e3c72, #2a5298);
+  overflow: hidden;
+  background: #1e3c72;
+}
+
+.background-animation {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.05), transparent 50%);
+  animation: moveBg 20s linear infinite;
+  z-index: 0;
+}
+
+@keyframes moveBg {
+  0% {background-position: 0 0;}
+  100% {background-position: 200px 200px;}
 }
 
 .login-card {
+  position: relative;
   background: #fff;
   border-radius: 16px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
   padding: 40px;
-  width: 340px;
+  width: 360px;
   text-align: center;
-  animation: fadeIn 0.6s ease;
+  z-index: 1;
+}
+
+.logo img {
+  width: 80px;
+  margin-bottom: 20px;
 }
 
 .title {
   margin: 0;
-  font-size: 1.8rem;
+  font-size: 2rem;
   color: #1e3c72;
 }
 
@@ -48,8 +63,8 @@
   padding: 8px 16px;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.3s ease;
   font-weight: 600;
+  transition: 0.3s;
 }
 
 .mode-toggle button.active,
@@ -74,11 +89,7 @@
 
 .login-form input:focus {
   border-color: #1e3c72;
-  box-shadow: 0 0 4px rgba(30, 60, 114, 0.3);
-}
-
-.password-field {
-  position: relative;
+  box-shadow: 0 0 6px rgba(30,60,114,0.3);
 }
 
 .password-field .toggle {
@@ -99,7 +110,7 @@
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  transition: background 0.3s;
+  position: relative;
 }
 
 .btn-login:hover {
@@ -112,13 +123,18 @@
   margin-top: 10px;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* Spinner */
+.spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid #fff;
+  border-top: 3px solid rgba(255,255,255,0.3);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  0% {transform: rotate(0deg);}
+  100% {transform: rotate(360deg);}
 }

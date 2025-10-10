@@ -17,6 +17,7 @@ export class LoginComponent {
   errorMessage = '';
   modo: 'ADMIN' | 'USER' = 'ADMIN';
   mostrarPassword = false;
+  cargando = false;
 
   constructor(private fb: FormBuilder, private authService: AuthService, private router: Router) {
     this.loginForm = this.fb.group({
@@ -38,10 +39,13 @@ export class LoginComponent {
   onSubmit(): void {
     if (this.loginForm.invalid) return;
 
+    this.cargando = true;
     const credentials: LoginRequest = this.loginForm.value;
 
     this.authService.login(credentials).subscribe({
       next: (usuario) => {
+        this.cargando = false;
+
         if (usuario.rol === this.modo) {
           localStorage.setItem('usuario', JSON.stringify(usuario));
           localStorage.setItem('token', usuario.token);
@@ -52,14 +56,18 @@ export class LoginComponent {
             text: `Has iniciado sesión como ${usuario.rol}`,
             showConfirmButton: false,
             timer: 2000,
+          }).then(() => {
+            this.router.navigate(['/dashboard']);
           });
 
-          this.router.navigate(['/dashboard']);
         } else {
           this.errorMessage = `Este login es solo para ${this.modo === 'ADMIN' ? 'Administradores' : 'Empleados'}`;
         }
       },
-      error: () => (this.errorMessage = 'Credenciales inválidas'),
+      error: () => {
+        this.cargando = false;
+        this.errorMessage = 'Credenciales inválidas';
+      }
     });
   }
 }
