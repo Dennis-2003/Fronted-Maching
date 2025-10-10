@@ -9,8 +9,10 @@ import { ProveedoresComponent } from './components/proveedores/proveedores.compo
 import { ReporteComponent } from './components/reportes/reportes.component';
 import { StockComponent } from './components/stock/stock.component';
 import { UsuariosComponent } from './components/usuarios/usuarios.component';
+import { Bienvenida } from './pages/bienvenida/bienvenida.component';
 
 export const routes: Routes = [
+  { path: 'bienvenida', component: Bienvenida },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
 
   { path: 'login', component: LoginComponent },
