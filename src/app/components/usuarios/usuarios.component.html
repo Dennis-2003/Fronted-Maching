@@ -1,7 +1,5 @@
 <div class="container">
   <h2>Usuarios</h2>
-
-  <!-- Formulario para crear usuario -->
   <form [formGroup]="usuarioForm" (ngSubmit)="crearUsuario()">
     <div class="form-group">
       <label for="nombre">Nombre:</label>
@@ -30,8 +28,7 @@
   </form>
 
   <hr />
-
-  <!-- Lista de usuarios -->
+  
   <h3>Lista de Usuarios</h3>
   <table class="table table-bordered table-striped">
     <thead>

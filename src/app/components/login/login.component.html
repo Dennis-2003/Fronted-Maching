@@ -1,9 +1,7 @@
 <div class="login-wrapper">
-  <!-- Fondo animado -->
   <div class="background-animation"></div>
 
   <div class="login-card">
-    <!-- Logo -->
     <div class="logo">
       <img src="assets/logo.png" alt="Logo" />
     </div>
@@ -11,13 +9,10 @@
     <h2 class="title">Bienvenido</h2>
     <p class="subtitle">Inicia sesión como <strong>{{ modo === 'ADMIN' ? 'Administrador' : 'Empleado' }}</strong></p>
 
-    <!-- Selector de modo -->
     <div class="mode-toggle">
       <button [class.active]="modo === 'ADMIN'" (click)="cambiarModo('ADMIN')">Administrador</button>
       <button [class.active]="modo === 'USER'" (click)="cambiarModo('USER')">Empleado</button>
     </div>
-
-    <!-- Formulario -->
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
       <div class="form-group">
         <input type="email" placeholder="Correo electrónico" formControlName="email" required />

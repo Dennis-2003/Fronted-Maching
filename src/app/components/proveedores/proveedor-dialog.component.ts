@@ -24,13 +24,12 @@ import { MatIconModule } from '@angular/material/icon';
 })
 export class ProveedorDialogComponent {
 
-  form: FormGroup; // ✅ Declaramos primero
+  form: FormGroup; 
 
   constructor(
     private fb: FormBuilder,
     private dialogRef: MatDialogRef<ProveedorDialogComponent>
   ) {
-    // ✅ Inicializamos dentro del constructor (ya existe fb)
     this.form = this.fb.group({
       nombre: ['', [Validators.required, Validators.maxLength(100)]],
       ruc: ['', [Validators.required, Validators.pattern(/^[0-9]{11}$/)]],

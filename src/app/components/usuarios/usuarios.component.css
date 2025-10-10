@@ -75,7 +75,6 @@ tbody td {
   border-bottom: 1px solid #ddd;
 }
 
-/* Botones de acción */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -97,8 +96,6 @@ tbody td {
 .btn-danger:hover {
   background-color: #a71d2a;
 }
-
-/* Texto oculto para accesibilidad */
 .visually-hidden {
   position: absolute;
   width: 1px;
