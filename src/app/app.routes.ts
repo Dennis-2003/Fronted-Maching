@@ -10,6 +10,7 @@
   import { StockComponent } from './components/stock/stock.component';
   import { UsuariosComponent } from './components/usuarios/usuarios.component';
   import { BienvenidaComponent } from './pages/bienvenida/bienvenida.component';
+  import { VentasComponent } from './components/ventas/ventas.component';
   export const routes: Routes = [
 
     { path: '', redirectTo: 'bienvenida', pathMatch: 'full' },
@@ -29,6 +30,7 @@
         { path: 'reportes', component: ReporteComponent },
         { path: 'stock', component: StockComponent },
         { path: 'usuarios', component: UsuariosComponent },
+        { path: 'ventas', component: VentasComponent },
       ],
     },
 
