@@ -23,7 +23,7 @@ export interface VentaRequest {
 })
 export class VentaService {
 
-  private apiUrl = 'http://localhost:8080/api/ventas';
+  private apiUrl = 'http://localhost:9090/api/ventas';
 
   constructor(private http: HttpClient) {}
 
