@@ -1,8 +1,10 @@
+// src/app/components/productos/productos.component.ts
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ProductoService, Producto } from '../../services/productoService';
-import { SedeService as sedeService } from '../../services/sedeService';
+import { ProductoService,Producto } from '../../services/productoService';
+import { SedeService } from '../../services/sedeService';
+
 @Component({
   selector: 'app-productos',
   standalone: true,
@@ -19,13 +21,14 @@ export class ProductosComponent implements OnInit {
     precioCompra: null,
     precioVenta: null,
     stock: 0,
-    stockMinimo: null,
-    categoria: null,
-    sede: null
+    stockMinimo: '',
+    categoriaId: null,
+    sedeId: null
   };
+
   constructor(
     private productoService: ProductoService,
-    private sedeService: sedeService
+    private sedeService: SedeService
   ) {}
 
   ngOnInit(): void {
@@ -34,14 +37,12 @@ export class ProductosComponent implements OnInit {
   }
 
   cargarProductos(): void {
-    this.productoService.getProductos().subscribe({
+    this.productoService.listarProductos().subscribe({
       next: data => {
         console.log('Productos:', data);
         this.productos = data;
       },
-      error: err => {
-        console.error('Error al cargar productos', err);
-      }
+      error: err => console.error('Error al cargar productos', err)
     });
   }
 
@@ -51,44 +52,37 @@ export class ProductosComponent implements OnInit {
         console.log('Sedes:', data);
         this.sedes = data;
       },
-      error: err => {
-        console.error('Error al cargar sedes', err);
-      }
+      error: err => console.error('Error al cargar sedes', err)
     });
   }
 
   agregarProducto(): void {
-    if (!this.nuevoProducto.nombre) {
-      return alert('El nombre es obligatorio.');
-    }
+    if (!this.nuevoProducto.nombre) return alert('El nombre es obligatorio.');
+const payload: Producto = {
+  nombre: this.nuevoProducto.nombre,
+  descripcion: this.nuevoProducto.descripcion || undefined,
+  precioCompra: this.nuevoProducto.precioCompra || undefined,
+  precioVenta: this.nuevoProducto.precioVenta || undefined,
+  stock: Number(this.nuevoProducto.stock) || 0,
+  stockMinimo: this.nuevoProducto.stockMinimo || undefined,
+  categoria: this.nuevoProducto.categoriaId ? { id: this.nuevoProducto.categoriaId } : undefined,
+  sede: this.nuevoProducto.sedeId ? { id: this.nuevoProducto.sedeId } : undefined
+};
 
-    const payload: any = {
-      nombre: this.nuevoProducto.nombre,
-      descripcion: this.nuevoProducto.descripcion || null,
-      precioCompra: this.nuevoProducto.precioCompra || null,
-      precioVenta: this.nuevoProducto.precioVenta || null,
-      stock: Number(this.nuevoProducto.stock) || 0,
-      stockMinimo: this.nuevoProducto.stockMinimo || null,
-      categoria: this.nuevoProducto.categoriaId ? { id: this.nuevoProducto.categoriaId } : null,
-      sede: this.nuevoProducto.sedeId ? { id: this.nuevoProducto.sedeId } : null
-    };
+this.productoService.crearProducto(payload).subscribe({
+  next: (res: Producto) => {
+    this.cargarProductos();
+    this.resetForm();
+  },
+  error: (err: any) => console.error('Error creando producto:', err)
+});
 
-    console.log('Payload a enviar:', payload);
-
-    this.productoService.crearProducto(payload).subscribe({
-      next: () => {
-        this.cargarProductos();
-        this.resetForm();
-      },
-      error: err => {
-        console.error('Error creando producto:', err);
-      }
-    });
   }
 
   eliminarProducto(id?: number): void {
     if (!id) return;
     if (!confirm('¿Eliminar este producto?')) return;
+
     this.productoService.eliminarProducto(id).subscribe({
       next: () => this.cargarProductos(),
       error: err => console.error('Error eliminando producto', err)

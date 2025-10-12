@@ -1,15 +1,16 @@
-import { Component, OnInit } from '@angular/core';
-import { ClienteService, Cliente } from '../../services/clienteService';
 // src/app/components/clientes/clientes.component.ts
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { ClienteDialogComponent } from './cliente-dialog.component';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ReactiveFormsModule } from '@angular/forms';
+
+import { ClienteService, Cliente } from '../../services/clienteService';
+import { ClienteDialogComponent } from './cliente-dialog.component';
 
 @Component({
   selector: 'app-clientes',
@@ -40,7 +41,7 @@ export class ClientesComponent implements OnInit {
 
   cargarClientes(): void {
     this.cargando = true;
-    this.clienteService.getClientes().subscribe({
+    this.clienteService.listarClientes().subscribe({
       next: data => {
         console.log('Clientes recibidos:', data);
         this.clientes = data;
@@ -61,7 +62,7 @@ export class ClientesComponent implements OnInit {
     ref.afterClosed().subscribe(result => {
       if (result) {
         // result contiene {nombre, email, telefono}
-        this.clienteService.agregarCliente(result).subscribe({
+        this.clienteService.crearCliente(result).subscribe({
           next: clienteCreado => {
             // backend puede devolver el objeto nuevo; si no, recarga todo
             if (clienteCreado && clienteCreado.id) {

@@ -22,6 +22,15 @@ export class ProductoService {
   private apiUrl = 'http://localhost:9090/api/productos';
   
   constructor(private http: HttpClient) {}
+    // Crear un nuevo producto
+  crearProducto(producto: Producto): Observable<Producto> {
+    return this.http.post<Producto>(this.apiUrl, producto);
+  }
+    // Eliminar un producto por id
+  eliminarProducto(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+   // Obtener producto por id (opcional)
 
   listarProductos(): Observable<Producto[]> {
   return this.http.get<any>(this.apiUrl).pipe(
@@ -44,6 +53,9 @@ export class ProductoService {
       }
       return [];
     })
+    
+    
   );
+  
 }
 }
