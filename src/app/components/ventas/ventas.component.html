@@ -1,53 +1,74 @@
-<div class="venta-container">
-  <h2>Registrar nueva venta</h2>
+<div class="ventas-container">
+  <h2>Registrar Venta</h2>
 
-  <form [formGroup]="ventaForm" (ngSubmit)="registrarVenta()" novalidate>
+  <form [formGroup]="ventaForm" (ngSubmit)="registrarVenta()" class="form-venta">
+
+    <!-- Selección de cliente -->
     <div class="form-group">
-      <label for="clienteId">Cliente</label>
-      <input
-        id="clienteId"
-        type="text"
-        formControlName="clienteId"
-        placeholder="Ingrese ID del cliente"
-        aria-label="Cliente"
-      />
+      <label for="cliente">Cliente</label>
+      <select id="cliente" formControlName="clienteId" required>
+        <option value="" disabled selected>Seleccione un cliente</option>
+        <option *ngFor="let cliente of clientes" [value]="cliente.id">
+          {{ cliente.nombre }}
+        </option>
+      </select>
     </div>
 
-    <div class="form-group">
-      <label for="usuarioId">Usuario</label>
-      <input
-        id="usuarioId"
-        type="text"
-        formControlName="usuarioId"
-        placeholder="Ingrese ID del usuario"
-        aria-label="Usuario"
-      />
+    <!-- Selección de producto y cantidad -->
+    <div class="form-group producto-detalle">
+      <label for="producto">Producto</label>
+      <select #productoSelect id="producto">
+        <option value="" disabled selected>Seleccione un producto</option>
+        <option *ngFor="let producto of productos" [value]="producto.id">
+          {{ producto.nombre }} - S/.{{ producto.precioVenta }}
+        </option>
+      </select>
+
+      <label for="cantidad">Cantidad</label>
+      <input #cantidadInput type="number" id="cantidad" min="1" placeholder="Cantidad" />
+
+      <button type="button" (click)="agregarDetalle(+productoSelect.value, +cantidadInput.value)">
+        Agregar
+      </button>
     </div>
 
-    <div class="form-group">
-      <label for="sedeId">Sede</label>
-      <input
-        id="sedeId"
-        type="text"
-        formControlName="sedeId"
-        placeholder="Ingrese ID de la sede"
-        aria-label="Sede"
-      />
+    <!-- Listado de detalles -->
+    <div class="detalles">
+      <h3>Productos agregados</h3>
+      <table *ngIf="detalles.length > 0">
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Precio unitario</th>
+            <th>Subtotal</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+  <tr *ngFor="let d of getDetalleConProducto()">
+    <td>{{ d.nombre }}</td>
+    <td>{{ d.cantidad }}</td>
+    <td>S/.{{ d.precioVenta }}</td>
+    <td>S/.{{ d.subtotal }}</td>
+    <td>
+      <button type="button" (click)="eliminarDetalle(d.productoId)">Eliminar</button>
+    </td>
+  </tr>
+</tbody>
+
+      </table>
+      <p *ngIf="detalles.length === 0">No hay productos agregados.</p>
     </div>
 
-    <div class="form-group">
-      <label for="total">Total</label>
-      <input
-        id="total"
-        type="number"
-        formControlName="total"
-        placeholder="Monto total de la venta"
-        aria-label="Total de venta"
-      />
+    <!-- Total -->
+    <div class="total">
+      <h3>Total: S/.{{ calcularTotal() }}</h3>
     </div>
 
-    <button type="submit" [disabled]="ventaForm.invalid">
-      Registrar venta
-    </button>
+    <!-- Botón registrar -->
+    <div class="form-actions">
+      <button type="submit" [disabled]="ventaForm.invalid || detalles.length === 0">Registrar Venta</button>
+    </div>
   </form>
 </div>

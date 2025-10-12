@@ -20,6 +20,7 @@ imports: [CommonModule, RouterModule, RouterOutlet],
         <li><a routerLink="reportes" routerLinkActive="active">Reportes</a></li>
         <li><a routerLink="stock" routerLinkActive="active">Stock</a></li>
         <li><a routerLink="usuarios" routerLinkActive="active">Usuarios</a></li>
+        <li><a routerLink="ventas" routerLinkActive="active">Ventas</a></li>
       </ul>
     </aside>
 

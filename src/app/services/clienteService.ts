@@ -18,38 +18,21 @@ export class ClienteService {
 
   constructor(private http: HttpClient) {}
 
-  // Normaliza respuesta HATEOAS o estructura personalizada
-  getClientes(): Observable<Cliente[]> {
+  listarClientes(): Observable<Cliente[]> {
     return this.http.get<any>(this.apiUrl).pipe(
-      map(res => {
-        // intentamos varios nombres que mostraste en el backend
-        const lista = res._incorporado?.listadeclientes
-                   ?? res._embedded?.clienteList
-                   ?? res._embedded?.clienteList
-                   ?? res._embedded?.clientes
-                   ?? res._incorporado?.clienteList
-                   ?? [];
-        return (lista || []).map((c: any) => ({
-          id: c.id,
-          nombre: c.nombre ?? c.name ?? '',
-          // backend a veces puso "correo electrónico" o "email"
-          email: c['correo electrónico'] ?? c.email ?? c['correoElectronico'] ?? '',
-          // backend a veces puso "teléfono" con tilde
-          telefono: c['teléfono'] ?? c.telefono ?? c.phone ?? ''
-        }));
-      })
+      map(res => res._embedded?.clientes || res._embedded?.clienteList || [])
     );
   }
 
-  getClientePorId(id: number) {
+  getClientePorId(id: number): Observable<Cliente> {
     return this.http.get<Cliente>(`${this.apiUrl}/${id}`);
   }
 
-  agregarCliente(cliente: Cliente) {
+  crearCliente(cliente: Cliente): Observable<Cliente> {
     return this.http.post<Cliente>(this.apiUrl, cliente);
   }
 
-  eliminarCliente(id: number) {
+  eliminarCliente(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }
