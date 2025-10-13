@@ -1,10 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+
 import { VentasService, DetalleVenta, Venta } from '../../services/VentaService';
 import { ClienteService, Cliente } from '../../services/clienteService';
 import { ProductoService, Producto } from '../../services/productoService';
-import { FormsModule } from '@angular/forms';
+import { SedeService, Sede } from '../../services/sedeService';
 
 @Component({
   selector: 'app-ventas',
@@ -18,6 +20,7 @@ export class VentasComponent implements OnInit {
   ventaForm: FormGroup;
   clientes: Cliente[] = [];
   productos: Producto[] = [];
+  sedes: Sede[] = []; // ✅ Arreglo de sedes
   detalles: DetalleVenta[] = [];
   nuevoCliente: Cliente = { nombre: '', email: '', telefono: '' };
 
@@ -25,18 +28,20 @@ export class VentasComponent implements OnInit {
     private fb: FormBuilder,
     private ventasService: VentasService,
     private clienteService: ClienteService,
-    private productoService: ProductoService
+    private productoService: ProductoService,
+    private sedeService: SedeService
   ) {
     this.ventaForm = this.fb.group({
       clienteId: [null, Validators.required],
-      usuarioId: [1, Validators.required],
-      sedeId: [1, Validators.required]
+      usuarioId: [1, Validators.required], // Por defecto
+      sedeId: [null] // Sede opcional
     });
   }
 
   ngOnInit() {
     this.cargarClientes();
     this.cargarProductos();
+    this.cargarSedes(); // ✅ Cargar sedes al iniciar
   }
 
   cargarClientes() {
@@ -53,9 +58,11 @@ export class VentasComponent implements OnInit {
     });
   }
 
-  // Reemplaza parseInt en el template
-  parseNumber(value: string | number): number {
-    return typeof value === 'string' ? parseInt(value, 10) : value;
+  cargarSedes() {
+    this.sedeService.getSedes().subscribe({
+      next: res => this.sedes = res,
+      error: () => alert('Error al cargar sedes')
+    });
   }
 
   agregarDetalle(productoId: number, cantidad: number) {
@@ -92,7 +99,6 @@ export class VentasComponent implements OnInit {
     return this.detalles.reduce((total, d) => total + (d.subtotal ?? 0), 0);
   }
 
-  // Para mostrar los nombres de los productos en la tabla
   getDetallesConNombre() {
     return this.detalles.map(d => ({
       ...d,
@@ -101,20 +107,25 @@ export class VentasComponent implements OnInit {
   }
 
   registrarVenta() {
-    if (this.ventaForm.invalid || this.detalles.length === 0) {
-      alert('Complete todos los campos y agregue al menos un producto');
+    if (this.ventaForm.invalid) {
+      alert('Complete todos los campos requeridos.');
+      return;
+    }
+
+    if (this.detalles.length === 0) {
+      alert('Agregue al menos un producto a la venta.');
       return;
     }
 
     const venta: Venta = {
       clienteId: this.ventaForm.value.clienteId,
       usuarioId: this.ventaForm.value.usuarioId,
-      sedeId: this.ventaForm.value.sedeId,
+      sedeId: this.ventaForm.value.sedeId ?? null, // sede opcional
       detalles: this.detalles.map(d => ({
         productoId: d.productoId,
         cantidad: d.cantidad,
-        precioUnitario: d.precioUnitario,
-        subtotal: d.subtotal
+        precioUnitario: d.precioUnitario ?? 0,
+        subtotal: d.subtotal ?? (d.cantidad * (d.precioUnitario ?? 0))
       })),
       total: this.calcularTotal()
     };
@@ -123,7 +134,7 @@ export class VentasComponent implements OnInit {
       next: () => {
         alert('✅ Venta registrada con éxito');
         this.detalles = [];
-        this.ventaForm.reset();
+        this.ventaForm.reset({ usuarioId: 1, sedeId: null });
       },
       error: (err) => {
         console.error('Error al registrar venta:', err);
@@ -148,4 +159,5 @@ export class VentasComponent implements OnInit {
       error: () => alert('Error al crear cliente')
     });
   }
+
 }
