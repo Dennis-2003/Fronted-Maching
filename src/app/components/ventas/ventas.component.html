@@ -1,36 +1,31 @@
 <div class="ventas-container">
-  <h2>🧾 Registrar Venta</h2>
+  <h2>Registrar Venta</h2>
 
   <form [formGroup]="ventaForm" (ngSubmit)="registrarVenta()" class="form-venta">
 
     <!-- Selección de cliente -->
     <div class="form-group">
       <label for="cliente">Cliente</label>
-      <div class="cliente-selector">
-        <select id="cliente" formControlName="clienteId" required>
-          <option value="" disabled selected>Seleccione un cliente</option>
-          <option *ngFor="let cliente of clientes" [value]="cliente.id">
-            {{ cliente.nombre }}
-          </option>
-        </select>
+      <select id="cliente" formControlName="clienteId" required>
+        <option value="" disabled selected>Seleccione un cliente</option>
+        <option *ngFor="let cliente of clientes" [value]="cliente.id">
+          {{ cliente.nombre }}
+        </option>
+      </select>
 
-        <button type="button" class="nuevo-btn" (click)="mostrarFormularioCliente = !mostrarFormularioCliente">
-          + Nuevo cliente
-        </button>
-      </div>
+      <button type="button" (click)="mostrarFormularioCliente = !mostrarFormularioCliente">
+        {{ mostrarFormularioCliente ? 'Cancelar' : '➕ Nuevo Cliente' }}
+      </button>
     </div>
 
-    <!-- Formulario para nuevo cliente -->
-    <div *ngIf="mostrarFormularioCliente" class="nuevo-cliente-form">
+    <!-- Formulario para crear cliente -->
+    <div *ngIf="mostrarFormularioCliente" class="nuevo-cliente">
       <h3>Nuevo Cliente</h3>
       <form [formGroup]="clienteForm" (ngSubmit)="crearCliente()">
-        <input formControlName="nombre" type="text" placeholder="Nombre completo" required />
-        <input formControlName="email" type="email" placeholder="Correo electrónico" required />
-        <input formControlName="telefono" type="text" placeholder="Teléfono" required />
-        <div class="form-actions">
-          <button type="submit">Guardar cliente</button>
-          <button type="button" class="cancelar" (click)="mostrarFormularioCliente = false">Cancelar</button>
-        </div>
+        <input formControlName="nombre" placeholder="Nombre" required />
+        <input formControlName="email" placeholder="Correo" required />
+        <input formControlName="telefono" placeholder="Teléfono" required />
+        <button type="submit">Guardar Cliente</button>
       </form>
     </div>
 
@@ -48,13 +43,13 @@
       <input #cantidadInput type="number" id="cantidad" min="1" placeholder="Cantidad" />
 
       <button type="button" (click)="agregarDetalle(+productoSelect.value, +cantidadInput.value)">
-        ➕ Agregar
+        Agregar
       </button>
     </div>
 
-    <!-- Listado de detalles -->
+    <!-- Listado de productos agregados -->
     <div class="detalles">
-      <h3>🧩 Productos agregados</h3>
+      <h3>Productos agregados</h3>
       <table *ngIf="detalles.length > 0">
         <thead>
           <tr>
@@ -72,24 +67,23 @@
             <td>S/.{{ d.precioVenta }}</td>
             <td>S/.{{ d.subtotal }}</td>
             <td>
-              <button type="button" (click)="eliminarDetalle(d.productoId)">❌ Eliminar</button>
+              <button type="button" (click)="eliminarDetalle(d.productoId)">Eliminar</button>
             </td>
           </tr>
         </tbody>
       </table>
-
       <p *ngIf="detalles.length === 0">No hay productos agregados.</p>
     </div>
 
     <!-- Total -->
     <div class="total">
-      <h3>Total: <span>S/.{{ calcularTotal() }}</span></h3>
+      <h3>Total: S/.{{ calcularTotal() }}</h3>
     </div>
 
     <!-- Botón registrar -->
     <div class="form-actions">
       <button type="submit" [disabled]="ventaForm.invalid || detalles.length === 0">
-        💾 Registrar Venta
+        Registrar Venta
       </button>
     </div>
   </form>
