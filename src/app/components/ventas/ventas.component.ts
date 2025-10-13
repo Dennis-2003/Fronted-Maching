@@ -53,6 +53,11 @@ export class VentasComponent implements OnInit {
     });
   }
 
+  // Reemplaza parseInt en el template
+  parseNumber(value: string | number): number {
+    return typeof value === 'string' ? parseInt(value, 10) : value;
+  }
+
   agregarDetalle(productoId: number, cantidad: number) {
     if (!productoId || cantidad <= 0) {
       alert('Seleccione un producto y una cantidad válida');
@@ -101,7 +106,6 @@ export class VentasComponent implements OnInit {
       return;
     }
 
-    // ✅ Objeto completo que cumple con la interfaz Venta
     const venta: Venta = {
       clienteId: this.ventaForm.value.clienteId,
       usuarioId: this.ventaForm.value.usuarioId,
@@ -112,7 +116,7 @@ export class VentasComponent implements OnInit {
         precioUnitario: d.precioUnitario,
         subtotal: d.subtotal
       })),
-      total: this.calcularTotal() // 🔹 Total obligatorio
+      total: this.calcularTotal()
     };
 
     this.ventasService.registrarVenta(venta).subscribe({
