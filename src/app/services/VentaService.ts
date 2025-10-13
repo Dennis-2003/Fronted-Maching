@@ -1,54 +1,30 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-
-// Interfaces para la estructura de datos
-export interface DetalleVenta {
-  productoId: number;
-  cantidad: number;
-  precioVenta: number;
-  subtotal: number;
-}
-
-export interface VentaRequest {
-  clienteId: number;
-  total: number;
-  detalles: DetalleVenta[];
-}
-
-export interface VentaResponse {
-  id?: number;
-  fecha?: string;
-  total: number;
-  cliente?: { id: number; nombre: string };
-  detalles?: DetalleVenta[];
-}
+import { Observable, map } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
-export class VentaService {
+export class VentasService {
 
   private apiUrl = 'http://localhost:9090/api/ventas';
 
   constructor(private http: HttpClient) {}
 
-  // 🔹 Registrar una nueva venta
-  registrarVenta(venta: VentaRequest): Observable<VentaResponse> {
-    return this.http.post<VentaResponse>(this.apiUrl, venta);
+  listarVentas(): Observable<any[]> {
+    return this.http.get<any>(this.apiUrl).pipe(
+      map(res => res._incorporado?.ventaList || [])
+    );
   }
 
-  // 🔹 Listar todas las ventas
-  listarVentas(): Observable<VentaResponse[]> {
-    return this.http.get<VentaResponse[]>(this.apiUrl);
+  obtenerVenta(id: number): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/${id}`);
   }
 
-  // 🔹 Obtener una venta por su ID
-  obtenerVentaPorId(id: number): Observable<VentaResponse> {
-    return this.http.get<VentaResponse>(`${this.apiUrl}/${id}`);
+  registrarVenta(venta: any): Observable<any> {
+    return this.http.post<any>(this.apiUrl, venta);
   }
 
-  // 🔹 Eliminar una venta
   eliminarVenta(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
