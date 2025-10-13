@@ -1,99 +1,92 @@
-<div class="ventas-container">
+<div class="container mt-4">
   <h2>Registrar Venta</h2>
 
-  <!-- 🧾 Formulario de venta -->
   <form [formGroup]="ventaForm" (ngSubmit)="registrarVenta()">
-    <!-- Cliente existente -->
-    <div class="form-group">
-      <label for="clienteSelect">Seleccionar Cliente</label>
-      <select id="clienteSelect" formControlName="clienteId" required>
-        <option value="" disabled selected>-- Seleccione un cliente --</option>
-        <option *ngFor="let c of clientes" [value]="c.id">
-          {{ c.nombre }}
-        </option>
+
+    <!-- Selección de Cliente -->
+    <div class="form-group mb-3">
+      <label for="clienteSelect">Cliente:</label>
+      <select id="clienteSelect" class="form-control" formControlName="clienteId" title="Seleccione un cliente">
+        <option value="" disabled selected>Seleccione un cliente</option>
+        <option *ngFor="let cliente of clientes" [value]="cliente.id">{{ cliente.nombre }}</option>
       </select>
     </div>
 
-    <!-- Crear nuevo cliente -->
-    <div class="nuevo-cliente">
-      <h3>Agregar Nuevo Cliente</h3>
-      <input
-        type="text"
-        placeholder="Nombre"
-        [(ngModel)]="nuevoCliente.nombre"
-        name="nombreCliente"
-      />
-      <input
-        type="email"
-        placeholder="Correo electrónico"
-        [(ngModel)]="nuevoCliente.email"
-        name="emailCliente"
-      />
-      <input
-        type="text"
-        placeholder="Teléfono"
-        [(ngModel)]="nuevoCliente.telefono"
-        name="telefonoCliente"
-      />
-      <button type="button" (click)="registrarCliente()">Registrar Cliente</button>
+    <!-- Nuevo Cliente -->
+    <div class="mb-3">
+      <h5>Agregar Nuevo Cliente</h5>
+      <div class="form-group mb-2">
+        <label for="nuevoClienteNombre">Nombre:</label>
+        <input id="nuevoClienteNombre" type="text" class="form-control" [(ngModel)]="nuevoCliente.nombre" name="nuevoNombre" placeholder="Nombre del cliente" title="Nombre del nuevo cliente">
+      </div>
+      <div class="form-group mb-2">
+        <label for="nuevoClienteEmail">Email:</label>
+        <input id="nuevoClienteEmail" type="email" class="form-control" [(ngModel)]="nuevoCliente.email" name="nuevoEmail" placeholder="Email del cliente" title="Email del nuevo cliente">
+      </div>
+      <div class="form-group mb-2">
+        <label for="nuevoClienteTelefono">Teléfono:</label>
+        <input id="nuevoClienteTelefono" type="text" class="form-control" [(ngModel)]="nuevoCliente.telefono" name="nuevoTelefono" placeholder="Teléfono del cliente" title="Teléfono del nuevo cliente">
+      </div>
+      <button type="button" class="btn btn-secondary mt-2" (click)="registrarCliente()">Agregar Cliente</button>
     </div>
 
-    <hr />
+    <hr>
 
-    <!-- Detalles de venta -->
-    <h3>Agregar Productos</h3>
-    <div class="form-group">
-      <label for="productoSelect">Producto</label>
-      <select id="productoSelect" #productoSelect>
-        <option value="" disabled selected>-- Seleccione un producto --</option>
-        <option *ngFor="let p of productos" [value]="p.id">
-          {{ p.nombre }} - {{ p.precioVenta | currency:'PEN' }}
-        </option>
-      </select>
-
-      <label for="cantidad">Cantidad</label>
-      <input id="cantidad" type="number" #cantidad min="1" />
-
-      <button
-        type="button"
-        (click)="agregarDetalle(+productoSelect.value, +cantidad.value)"
-      >
-        Agregar
-      </button>
+    <!-- Selección de Producto -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label for="productoSelect">Producto:</label>
+        <select id="productoSelect" class="form-control" #productoSelect title="Seleccione un producto">
+          <option value="" disabled selected>Seleccione un producto</option>
+          <option *ngFor="let producto of productos" [value]="producto.id">{{ producto.nombre }}</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label for="cantidadInput">Cantidad:</label>
+        <input id="cantidadInput" #cantidadInput type="number" class="form-control" min="1" placeholder="Cantidad" title="Cantidad del producto">
+      </div>
+      <div class="col-md-3 d-flex align-items-end">
+        <button type="button" class="btn btn-primary w-100" (click)="agregarDetalle(parseInt(productoSelect.value), parseInt(cantidadInput.value))">
+          Agregar Producto
+        </button>
+      </div>
     </div>
 
-    <!-- Tabla de detalles -->
-    <table *ngIf="detalles.length > 0" class="tabla-detalles">
-      <thead>
-        <tr>
-          <th>Producto</th>
-          <th>Precio</th>
-          <th>Cantidad</th>
-          <th>Subtotal</th>
-          <th>Acción</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let d of getDetalleConProducto()">
-          <td>{{ d.nombre }}</td>
-          <td>{{ d.precioVenta | currency:'PEN' }}</td>
-          <td>{{ d.cantidad }}</td>
-          <td>{{ d.subtotal | currency:'PEN' }}</td>
-          <td>
-            <button type="button" (click)="eliminarDetalle(d.productoId)">
-              Quitar
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div class="total" *ngIf="detalles.length > 0">
-      <h3>Total: {{ calcularTotal() | currency:'PEN' }}</h3>
+    <!-- Tabla de Detalles -->
+    <div class="table-responsive">
+      <table class="table table-bordered">
+        <thead class="table-light">
+          <tr>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Precio Unitario</th>
+            <th>Subtotal</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let detalle of getDetallesConNombre()">
+            <td>{{ detalle.nombre }}</td>
+            <td>{{ detalle.cantidad }}</td>
+            <td>{{ detalle.precioUnitario | currency:'USD':'symbol':'1.2-2' }}</td>
+            <td>{{ detalle.subtotal | currency:'USD':'symbol':'1.2-2' }}</td>
+            <td>
+              <button type="button" class="btn btn-danger btn-sm" (click)="eliminarDetalle(detalle.productoId)">
+                Eliminar
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
-    <button type="submit" [disabled]="ventaForm.invalid || detalles.length === 0">
-      Registrar Venta
-    </button>
+    <!-- Total -->
+    <div class="mb-3 text-end">
+      <h5>Total: {{ calcularTotal() | currency:'USD':'symbol':'1.2-2' }}</h5>
+    </div>
+
+    <!-- Botón Registrar Venta -->
+    <button type="submit" class="btn btn-success">Registrar Venta</button>
+
   </form>
 </div>
