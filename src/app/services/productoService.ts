@@ -8,7 +8,7 @@ export interface Producto {
   nombre: string;
   descripcion?: string;
   precioCompra?: number;
-  precioVenta: number; // 🔹 Obligatorio, evita errores de undefined
+  precioVenta: number; 
   stock: number;
   stockMinimo?: string;
   categoria?: { id?: number; nombre?: string };
@@ -23,22 +23,20 @@ export class ProductoService {
 
   constructor(private http: HttpClient) {}
 
-  // 🔹 Crear un nuevo producto
+
   crearProducto(producto: Producto): Observable<Producto> {
     return this.http.post<Producto>(this.apiUrl, producto);
   }
 
-  // 🔹 Eliminar producto por ID
+
   eliminarProducto(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
-
-  // 🔹 Obtener producto por ID
   obtenerProductoPorId(id: number): Observable<Producto> {
     return this.http.get<Producto>(`${this.apiUrl}/${id}`);
   }
 
-  // 🔹 Listar productos (autoajustado a la estructura del backend)
+
   listarProductos(): Observable<Producto[]> {
     return this.http.get<any>(this.apiUrl).pipe(
       map(res => {
@@ -61,8 +59,6 @@ export class ProductoService {
       })
     );
   }
-
-  // 🧩 Mapeo seguro de producto (convierte campos según backend)
   private mapProducto(p: any): Producto {
     return {
       id: p.id,

@@ -9,7 +9,7 @@ export interface Usuario {
   email: string;
   rol: 'ADMIN' | 'USER';
   sede?: any;
-  token: string; // JWT real desde el backend
+  token: string; 
 }
 
 export interface LoginRequest {

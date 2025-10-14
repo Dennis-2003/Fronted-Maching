@@ -10,7 +10,6 @@ import { ReporteComponent } from './components/reportes/reportes.component';
 import { StockComponent } from './components/stock/stock.component';
 import { UsuariosComponent } from './components/usuarios/usuarios.component';
 import { BienvenidaComponent } from './pages/bienvenida/bienvenida.component';
-import { VentasComponent } from './components/ventas/ventas.component';
 
 export const routes: Routes = [
   // 👋 Pantalla inicial
@@ -34,10 +33,8 @@ export const routes: Routes = [
       { path: 'reportes', component: ReporteComponent },
       { path: 'stock', component: StockComponent },
       { path: 'usuarios', component: UsuariosComponent },
-      { path: 'ventas', component: VentasComponent },
     ],
   },
 
-  // ❌ Cualquier ruta no válida redirige al login
   { path: '**', redirectTo: 'login' }
 ];
