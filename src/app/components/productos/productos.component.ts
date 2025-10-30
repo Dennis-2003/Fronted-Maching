@@ -1,9 +1,10 @@
-// src/app/components/productos/productos.component.ts
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ProductoService,Producto } from '../../services/productoService';
-import { SedeService } from '../../services/sedeService';
+import { ProductoService, Producto } from '../../services/productoService';
+import { Sede, SedeService } from '../../services/sedeService';
+import { Categoria, CategoriaService } from '../../services/categoriaService';
+import { Proveedor, ProveedorService } from '../../services/proveedorService';
 
 @Component({
   selector: 'app-productos',
@@ -14,69 +15,98 @@ import { SedeService } from '../../services/sedeService';
 })
 export class ProductosComponent implements OnInit {
   productos: Producto[] = [];
-  sedes: any[] = [];
-  nuevoProducto: any = {
+  sedes: Sede[] = [];
+  categorias: Categoria[] = [];
+  proveedores: Proveedor[] = [];
+
+  nuevoProducto: Producto = {
     nombre: '',
     descripcion: '',
-    precioCompra: null,
-    precioVenta: null,
+    precioCompra: undefined,
+    precioVenta: 0,
     stock: 0,
     stockMinimo: '',
-    categoriaId: null,
-    sedeId: null
+    categoria: undefined,
+    sede: undefined,
+    proveedor: undefined
   };
 
   constructor(
     private productoService: ProductoService,
-    private sedeService: SedeService
+    private sedeService: SedeService,
+    private categoriaService: CategoriaService,
+    private proveedorService: ProveedorService
   ) {}
 
   ngOnInit(): void {
     this.cargarProductos();
     this.cargarSedes();
+    this.cargarCategorias();
+    this.cargarProveedores();
   }
 
   cargarProductos(): void {
     this.productoService.listarProductos().subscribe({
-      next: data => {
-        console.log('Productos:', data);
-        this.productos = data;
-      },
-      error: err => console.error('Error al cargar productos', err)
+      next: (data) => (this.productos = data),
+      error: (err) => console.error('Error al cargar productos', err)
     });
   }
 
   cargarSedes(): void {
     this.sedeService.getSedes().subscribe({
-      next: data => {
-        console.log('Sedes:', data);
-        this.sedes = data;
+      next: (data) => (this.sedes = data),
+      error: (err) => console.error('Error al cargar sedes', err)
+    });
+  }
+
+  cargarCategorias(): void {
+    this.categoriaService.getCategorias().subscribe({
+      next: (data) => (this.categorias = data),
+      error: (err) => console.error('Error al cargar categorías', err)
+    });
+  }
+
+  // ✅ MÉTODO CORREGIDO PARA EXTRAER LOS PROVEEDORES DEL JSON HATEOAS
+  cargarProveedores(): void {
+    this.proveedorService.getProveedores().subscribe({
+      next: (data) => {
+        // Extrae la lista de proveedores desde _embedded.proveedorDTOList
+        this.proveedores = data._embedded?.proveedorDTOList || [];
+        console.log('✅ Proveedores cargados:', this.proveedores);
       },
-      error: err => console.error('Error al cargar sedes', err)
+      error: (err) => console.error('❌ Error al cargar proveedores', err)
     });
   }
 
   agregarProducto(): void {
-    if (!this.nuevoProducto.nombre) return alert('El nombre es obligatorio.');
-const payload: Producto = {
-  nombre: this.nuevoProducto.nombre,
-  descripcion: this.nuevoProducto.descripcion || undefined,
-  precioCompra: this.nuevoProducto.precioCompra || undefined,
-  precioVenta: this.nuevoProducto.precioVenta || undefined,
-  stock: Number(this.nuevoProducto.stock) || 0,
-  stockMinimo: this.nuevoProducto.stockMinimo || undefined,
-  categoria: this.nuevoProducto.categoriaId ? { id: this.nuevoProducto.categoriaId } : undefined,
-  sede: this.nuevoProducto.sedeId ? { id: this.nuevoProducto.sedeId } : undefined
-};
+    if (!this.nuevoProducto.nombre.trim()) {
+      alert('⚠️ El nombre del producto es obligatorio.');
+      return;
+    }
 
-this.productoService.crearProducto(payload).subscribe({
-  next: (res: Producto) => {
-    this.cargarProductos();
-    this.resetForm();
-  },
-  error: (err: any) => console.error('Error creando producto:', err)
-});
+    const payload: Producto = {
+      nombre: this.nuevoProducto.nombre.trim(),
+      descripcion: this.nuevoProducto.descripcion?.trim() || undefined,
+      precioCompra: this.nuevoProducto.precioCompra ?? 0,
+      precioVenta: this.nuevoProducto.precioVenta ?? 0,
+      stock: Number(this.nuevoProducto.stock) || 0,
+      stockMinimo: this.nuevoProducto.stockMinimo ?? 0,
+      categoria: this.nuevoProducto.categoria ? { id: this.nuevoProducto.categoria.id } : undefined,
+      sede: this.nuevoProducto.sede ? { id: this.nuevoProducto.sede.id } : undefined,
+      proveedor: this.nuevoProducto.proveedor ? { id: this.nuevoProducto.proveedor.id } : undefined
+    };
 
+    this.productoService.crearProducto(payload).subscribe({
+      next: () => {
+        alert('✅ Producto agregado correctamente.');
+        this.cargarProductos();
+        this.resetForm();
+      },
+      error: (err) => {
+        console.error('Error creando producto:', err);
+        alert('❌ Error al crear producto.');
+      }
+    });
   }
 
   eliminarProducto(id?: number): void {
@@ -84,8 +114,14 @@ this.productoService.crearProducto(payload).subscribe({
     if (!confirm('¿Eliminar este producto?')) return;
 
     this.productoService.eliminarProducto(id).subscribe({
-      next: () => this.cargarProductos(),
-      error: err => console.error('Error eliminando producto', err)
+      next: () => {
+        alert('🗑️ Producto eliminado correctamente.');
+        this.cargarProductos();
+      },
+      error: (err) => {
+        console.error('Error eliminando producto', err);
+        alert('❌ Error al eliminar producto.');
+      }
     });
   }
 
@@ -93,12 +129,13 @@ this.productoService.crearProducto(payload).subscribe({
     this.nuevoProducto = {
       nombre: '',
       descripcion: '',
-      precioCompra: null,
-      precioVenta: null,
+      precioCompra: undefined,
+      precioVenta: 0,
       stock: 0,
       stockMinimo: '',
-      categoriaId: null,
-      sedeId: null
+      categoria: undefined,
+      sede: undefined,
+      proveedor: undefined
     };
   }
 }

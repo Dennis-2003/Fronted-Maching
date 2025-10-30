@@ -1,45 +1,109 @@
-<div class="container">
-  <h2>📦 Proveedores Registrados</h2>
+<div class="max-w-7xl mx-auto mt-12 px-6">
+  <!-- Encabezado -->
+  <div class="flex flex-col sm:flex-row justify-between items-center mb-8">
+    <h2 class="text-3xl font-bold text-gray-800 flex items-center gap-2">
+      🏢 <span>Gestión de Proveedores</span>
+    </h2>
 
-  <button mat-raised-button color="primary" (click)="agregarProveedor()">
-    <mat-icon>add</mat-icon> Agregar Proveedor
-  </button>
+    <div class="flex items-center gap-2 text-gray-500">
+      <span class="text-sm">Total:</span>
+      <span
+        class="px-3 py-1 bg-green-100 text-green-700 rounded-full font-semibold text-sm"
+      >
+        {{ proveedores.length }} proveedores
+      </span>
+    </div>
+  </div>
 
-  <table mat-table [dataSource]="proveedores" class="mat-elevation-z8 full-width-table">
+  <!-- Tarjeta del formulario -->
+  <div
+    class="bg-white shadow-xl rounded-2xl p-6 border border-gray-100 mb-10 hover:shadow-2xl transition-shadow"
+  >
+    <h3 class="text-lg font-semibold text-gray-700 mb-4 flex items-center gap-2">
+      ➕ <span>Registrar nuevo proveedor</span>
+    </h3>
 
-    <ng-container matColumnDef="nombre">
-      <th mat-header-cell *matHeaderCellDef>Nombre</th>
-      <td mat-cell *matCellDef="let proveedor">{{ proveedor.nombre }}</td>
-    </ng-container>
+    <form (ngSubmit)="agregarProveedor()" class="grid grid-cols-1 sm:grid-cols-5 gap-4">
+      <input
+        [(ngModel)]="nuevoProveedor.nombre"
+        name="nombre"
+        placeholder="Nombre"
+        class="col-span-2 border border-gray-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none bg-gray-50"
+        required
+      />
 
-    <ng-container matColumnDef="ruc">
-      <th mat-header-cell *matHeaderCellDef>RUC</th>
-      <td mat-cell *matCellDef="let proveedor">{{ proveedor.ruc }}</td>
-    </ng-container>
+      <input
+        [(ngModel)]="nuevoProveedor.ruc"
+        name="ruc"
+        placeholder="RUC"
+        class="border border-gray-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none bg-gray-50"
+        required
+      />
 
-    <ng-container matColumnDef="telefono">
-      <th mat-header-cell *matHeaderCellDef>Teléfono</th>
-      <td mat-cell *matCellDef="let proveedor">{{ proveedor.telefono }}</td>
-    </ng-container>
+      <input
+        [(ngModel)]="nuevoProveedor.telefono"
+        name="telefono"
+        placeholder="Teléfono"
+        class="border border-gray-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none bg-gray-50"
+      />
 
-    <ng-container matColumnDef="direccion">
-      <th mat-header-cell *matHeaderCellDef>Dirección</th>
-      <td mat-cell *matCellDef="let proveedor">{{ proveedor.direccion }}</td>
-    </ng-container>
+      <input
+        [(ngModel)]="nuevoProveedor.direccion"
+        name="direccion"
+        placeholder="Dirección"
+        class="col-span-2 sm:col-span-1 border border-gray-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none bg-gray-50"
+      />
 
-    <ng-container matColumnDef="acciones">
-      <th mat-header-cell *matHeaderCellDef>Acciones</th>
-      <td mat-cell *matCellDef="let proveedor">
-        <button mat-icon-button color="warn" (click)="eliminarProveedor(proveedor.id!)">
-          <mat-icon>delete</mat-icon>
-        </button>
-      </td>
-    </ng-container>
+      <button
+        class="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-xl shadow-md transition transform hover:scale-105 px-4 py-2"
+      >
+        Guardar
+      </button>
+    </form>
+  </div>
 
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+  <!-- Tabla -->
+  <div
+    class="bg-white shadow-lg rounded-2xl overflow-hidden border border-gray-100"
+  >
+    <table class="min-w-full text-sm text-left text-gray-600">
+      <thead class="bg-gray-100 text-gray-700 uppercase text-xs font-semibold">
+        <tr>
+          <th class="px-6 py-3">ID</th>
+          <th class="px-6 py-3">Nombre</th>
+          <th class="px-6 py-3">RUC</th>
+          <th class="px-6 py-3">Teléfono</th>
+          <th class="px-6 py-3">Dirección</th>
+          <th class="px-6 py-3 text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let p of proveedores; let i = index"
+          class="border-t border-gray-100 hover:bg-gray-50 transition"
+        >
+          <td class="px-6 py-3 text-gray-500">{{ p.id }}</td>
+          <td class="px-6 py-3 font-medium text-gray-800">{{ p.nombre }}</td>
+          <td class="px-6 py-3">{{ p.ruc }}</td>
+          <td class="px-6 py-3">{{ p.telefono }}</td>
+          <td class="px-6 py-3">{{ p.direccion }}</td>
+          <td class="px-6 py-3 text-center">
+            <button
+              (click)="eliminarProveedor(p.id!)"
+              class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg shadow-sm transition text-sm font-medium"
+            >
+              🗑️ Eliminar
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
 
-  </table>
-
-  <p *ngIf="proveedores.length === 0" class="no-data">No hay proveedores registrados.</p>
+    <div
+      *ngIf="proveedores.length === 0"
+      class="text-center text-gray-500 italic py-6"
+    >
+      No hay proveedores registrados.
+    </div>
+  </div>
 </div>

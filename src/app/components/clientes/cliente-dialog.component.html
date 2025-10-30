@@ -1,47 +1,80 @@
-<h2 mat-dialog-title class="titulo-dialogo">
-  <mat-icon>person_add</mat-icon> Registrar Cliente
+<h2 mat-dialog-title class="text-2xl font-semibold text-gray-700 flex items-center gap-2">
+  <mat-icon class="text-primary-500">person_add</mat-icon>
+  Registrar Cliente
 </h2>
 
-<div mat-dialog-content>
-  <form [formGroup]="form" class="form-cliente">
-    <mat-form-field appearance="outline" class="campo">
+<div mat-dialog-content class="p-6">
+  <form [formGroup]="form" class="space-y-4">
+    
+    <!-- Nombre -->
+    <mat-form-field appearance="outline" class="w-full">
       <mat-label>Nombre</mat-label>
-      <input matInput placeholder="Ingrese el nombre" formControlName="nombre" />
-      <mat-icon matSuffix>person</mat-icon>
-      <mat-error *ngIf="form.get('nombre')?.hasError('required')">
+      <input
+        matInput
+        placeholder="Ingrese el nombre"
+        formControlName="nombre"
+        class="p-2 border-gray-300 rounded-md focus:ring-primary focus:border-primary"
+      />
+      <mat-icon matSuffix class="text-gray-400">person</mat-icon>
+      <mat-error *ngIf="form.get('nombre')?.hasError('required')" class="text-red-500">
         El nombre es obligatorio
       </mat-error>
-      <mat-error *ngIf="form.get('nombre')?.hasError('maxlength')">
+      <mat-error *ngIf="form.get('nombre')?.hasError('maxlength')" class="text-red-500">
         Máximo 100 caracteres
       </mat-error>
     </mat-form-field>
 
-    <mat-form-field appearance="outline" class="campo">
+    <!-- Email -->
+    <mat-form-field appearance="outline" class="w-full">
       <mat-label>Email</mat-label>
-      <input matInput placeholder="ejemplo@gmail.com" formControlName="email" />
-      <mat-icon matSuffix>email</mat-icon>
-      <mat-error *ngIf="form.get('email')?.hasError('email')">
+      <input
+        matInput
+        placeholder="ejemplo@gmail.com"
+        formControlName="email"
+        class="p-2 border-gray-300 rounded-md focus:ring-primary focus:border-primary"
+      />
+      <mat-icon matSuffix class="text-gray-400">email</mat-icon>
+      <mat-error *ngIf="form.get('email')?.hasError('email')" class="text-red-500">
         Ingrese un correo válido
       </mat-error>
     </mat-form-field>
 
-    <mat-form-field appearance="outline" class="campo">
+    <!-- Teléfono -->
+    <mat-form-field appearance="outline" class="w-full">
       <mat-label>Teléfono</mat-label>
-      <input matInput placeholder="Ingrese el teléfono" formControlName="telefono" />
-      <mat-icon matSuffix>phone</mat-icon>
-      <mat-error *ngIf="form.get('telefono')?.hasError('maxlength')">
+      <input
+        matInput
+        placeholder="Ingrese el teléfono"
+        formControlName="telefono"
+        class="p-2 border-gray-300 rounded-md focus:ring-primary focus:border-primary"
+      />
+      <mat-icon matSuffix class="text-gray-400">phone</mat-icon>
+      <mat-error *ngIf="form.get('telefono')?.hasError('maxlength')" class="text-red-500">
         Máximo 20 caracteres
       </mat-error>
     </mat-form-field>
+
   </form>
 </div>
 
-<div mat-dialog-actions align="end">
-  <button mat-stroked-button color="warn" (click)="cancelar()">
+<!-- Acciones -->
+<div mat-dialog-actions class="flex justify-end gap-4 p-4">
+  <button
+    mat-stroked-button
+    color="warn"
+    (click)="cancelar()"
+    class="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-md transition-all"
+  >
     <mat-icon>close</mat-icon> Cancelar
   </button>
 
-  <button mat-flat-button color="primary" [disabled]="form.invalid" (click)="guardar()">
+  <button
+    mat-flat-button
+    color="primary"
+    [disabled]="form.invalid"
+    (click)="guardar()"
+    class="px-4 py-2 text-white bg-blue-600 hover:bg-blue-700 rounded-md transition-all disabled:bg-blue-300"
+  >
     <mat-icon>save</mat-icon> Guardar
   </button>
 </div>

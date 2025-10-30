@@ -21,6 +21,9 @@ imports: [CommonModule, RouterModule, RouterOutlet],
         <li><a routerLink="stock" routerLinkActive="active">Stock</a></li>
         <li><a routerLink="usuarios" routerLinkActive="active">Usuarios</a></li>
         <li><a routerLink="ventas" routerLinkActive="active">Ventas</a></li>
+        <li><a routerLink="sede" routerLinkActive="active">sede</a></li>
+        <li><a routerLink="prediccion" routerLinkActive="active">prediccion</a></li>
+
       </ul>
     </aside>
 

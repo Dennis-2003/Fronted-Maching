@@ -1,86 +1,60 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable } from 'rxjs';
 
-export interface DetalleVenta {
+export interface DetalleVentaRequest {
   productoId: number;
   cantidad: number;
-  precioUnitario?: number;
-  subtotal?: number;
+  precioUnitario: number;
 }
 
-export interface Venta {
-  id?: number;
-  clienteId: number;
+export interface VentaRequest {
+  clienteId?: number;             // Cliente existente
+  clienteNombre?: string;         // Nuevo cliente (si no existe)
+  clienteEmail?: string;
+  clienteTelefono?: string;
   usuarioId: number;
-  sedeId: number;
-  total: number;
-  fecha?: string;
-  detalles: DetalleVenta[];
+  sedeId?: number;
+  detalles: DetalleVentaRequest[];
 }
 
 @Injectable({
   providedIn: 'root'
 })
-export class VentasService {
-
+export class VentaService {
   private apiUrl = 'http://localhost:9090/api/ventas';
 
   constructor(private http: HttpClient) {}
 
-  listarVentas(): Observable<Venta[]> {
-    return this.http.get<any>(this.apiUrl).pipe(
-      map(res => {
-        if (res._incorporado && res._incorporado['lista de ventas']) {
-          return res._incorporado['lista de ventas'].map((v: any) => this.mapVenta(v));
-        }
-        if (res._embedded && res._embedded.ventaList) {
-          return res._embedded.ventaList.map((v: any) => this.mapVenta(v));
-        }
-        if (Array.isArray(res)) {
-          return res.map((v: any) => this.mapVenta(v));
-        }
-        return [];
-      })
-    );
+  /**
+   * Listar todas las ventas registradas
+   */
+  listarVentas(): Observable<any> {
+    return this.http.get(this.apiUrl);
   }
 
-  obtenerVenta(id: number): Observable<Venta> {
-    return this.http.get<Venta>(`${this.apiUrl}/${id}`);
+  /**
+   * Crear una nueva venta (con cliente obligatorio)
+   */
+  crearVenta(venta: VentaRequest): Observable<any> {
+    // Validar que exista cliente antes de enviar al backend
+    if (!venta.clienteId && !venta.clienteNombre) {
+      throw new Error('La venta debe tener un cliente existente o uno nuevo.');
+    }
+    return this.http.post(this.apiUrl, venta);
   }
 
-  registrarVenta(venta: Venta): Observable<Venta> {
-    const ventaLimpia = {
-      ...venta,
-      total: venta.total ?? 0,
-      detalles: (venta.detalles || []).map(d => ({
-        productoId: d.productoId,
-        cantidad: d.cantidad,
-        precioUnitario: d.precioUnitario ?? 0,
-        subtotal: d.subtotal ?? 0
-      }))
-    };
-    return this.http.post<Venta>(this.apiUrl, ventaLimpia);
-  }
-
+  /**
+   * Eliminar una venta por su ID
+   */
   eliminarVenta(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
-  private mapVenta(v: any): Venta {
-    return {
-      id: v.id,
-      clienteId: v.clienteId ?? v.cliente?.id ?? 0,
-      usuarioId: v.usuarioId ?? v.usuario?.id ?? 0,
-      sedeId: v.sedeId ?? v.sede?.id ?? 0,
-      total: v.total ?? 0,
-      fecha: v.fecha ?? '',
-      detalles: (v.detalles || []).map((d: any) => ({
-        productoId: d.productoId ?? d.producto?.id ?? 0,
-        cantidad: d.cantidad ?? 0,
-        precioUnitario: d.precioUnitario ?? d.precioVenta ?? 0,
-        subtotal: d.subtotal ?? (d.precioVenta ?? 0) * (d.cantidad ?? 0)
-      }))
-    };
+  /**
+   * Buscar ventas por cliente (opcional, para futuras mejoras)
+   */
+  buscarVentasPorCliente(clienteId: number): Observable<any> {
+    return this.http.get(`${this.apiUrl}/cliente/${clienteId}`);
   }
 }

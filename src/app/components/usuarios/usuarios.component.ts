@@ -1,19 +1,17 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import {  UsuarioService } from '../../services/usuarioService';
+import { UsuarioService } from '../../services/usuarioService';
 import { ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-
-
+import { FilterPipe } from '../../pipes/filter.pipe'; // 👈 Importa tu pipe aquí
 
 @Component({
   selector: 'app-usuarios',
   templateUrl: './usuarios.component.html',
   styleUrls: ['./usuarios.component.css'],
-  imports: [ReactiveFormsModule, CommonModule]
+  imports: [ReactiveFormsModule, CommonModule, FilterPipe] // 👈 agrégalo aquí también
 })
 export class UsuariosComponent implements OnInit {
-
   usuarioForm!: FormGroup;
   usuarios: any[] = [];
   rolHeader = 'ADMIN'; // rol simulado
@@ -62,5 +60,10 @@ export class UsuariosComponent implements OnInit {
       next: () => this.usuarios = this.usuarios.filter(u => u.id !== id),
       error: err => console.error(err)
     });
+  }
+
+  // 👇 Alternativa sin pipe (opcional)
+  get adminCount(): number {
+    return this.usuarios.filter(u => u.rol === 'ADMIN').length;
   }
 }

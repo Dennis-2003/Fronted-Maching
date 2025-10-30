@@ -1,15 +1,135 @@
-<div class="categorias-container">
-  <h2>Categorías</h2>
+<div class="min-h-screen bg-gray-50 py-10 px-6 sm:px-10">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row justify-between items-center mb-10">
+    <h2 class="text-3xl font-bold text-gray-800 tracking-tight flex items-center gap-3">
+      <span class="bg-indigo-600 text-white px-3 py-1 rounded-lg shadow-sm text-lg">📂</span>
+      Gestión de Categorías
+    </h2>
 
-  <div *ngIf="cargando" class="loading">Cargando categorías...</div>
+    <div class="mt-4 sm:mt-0 flex items-center gap-2">
+      <span class="text-sm text-gray-500">Total de categorías:</span>
+      <span class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full font-semibold text-sm">
+        {{ categorias.length }}
+      </span>
+    </div>
+  </div>
 
-  <ul *ngIf="!cargando && categorias.length > 0">
-    <li *ngFor="let cat of categorias">
-      <strong>{{ cat.nombre }}</strong>: {{ cat.descripcion }}
-    </li>
-  </ul>
+  <!-- Card Formulario -->
+  <div
+    class="bg-white rounded-2xl shadow-lg border border-gray-100 p-8 mb-12 transition-all duration-300 hover:shadow-xl"
+  >
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-xl font-semibold text-gray-700 flex items-center gap-2">
+        <span class="text-indigo-600">➕</span> Nueva Categoría
+      </h3>
+    </div>
 
-  <div *ngIf="!cargando && categorias.length === 0">
-    No hay categorías registradas.
+    <form
+      (ngSubmit)="agregarCategoria()"
+      #catForm="ngForm"
+      class="grid grid-cols-1 md:grid-cols-2 gap-6"
+    >
+      <!-- Nombre -->
+      <div>
+        <label for="nombre" class="block text-sm font-medium text-gray-600 mb-2">
+          Nombre <span class="text-red-500">*</span>
+        </label>
+        <input
+          id="nombre"
+          name="nombre"
+          type="text"
+          [(ngModel)]="nuevaCategoria.nombre"
+          required
+          class="w-full border border-gray-300 rounded-xl px-4 py-2 bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition"
+          placeholder="Ej. Electrónicos"
+        />
+      </div>
+
+      <!-- Descripción -->
+      <div>
+        <label for="descripcion" class="block text-sm font-medium text-gray-600 mb-2">
+          Descripción
+        </label>
+        <textarea
+          id="descripcion"
+          name="descripcion"
+          [(ngModel)]="nuevaCategoria.descripcion"
+          rows="2"
+          class="w-full border border-gray-300 rounded-xl px-4 py-2 bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition resize-none"
+          placeholder="Ej. Dispositivos tecnológicos, accesorios, etc."
+        ></textarea>
+      </div>
+
+      <!-- Botón -->
+      <div class="md:col-span-2 flex justify-end">
+        <button
+          type="submit"
+          [disabled]="catForm.invalid"
+          class="px-6 py-2 rounded-xl font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Guardar Categoría
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Tabla -->
+  <div
+    *ngIf="cargando"
+    class="flex justify-center items-center py-20 text-gray-500 text-lg"
+  >
+    <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-indigo-600 mr-3"></div>
+    Cargando categorías...
+  </div>
+
+  <div
+    *ngIf="!cargando && categorias.length > 0"
+    class="bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden"
+  >
+    <table class="min-w-full text-sm text-gray-700">
+      <thead class="bg-gradient-to-r from-indigo-600 to-indigo-500 text-white uppercase text-xs font-semibold">
+        <tr>
+          <th class="px-6 py-3 text-left">ID</th>
+          <th class="px-6 py-3 text-left">Nombre</th>
+          <th class="px-6 py-3 text-left">Descripción</th>
+          <th class="px-6 py-3 text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let categoria of categorias"
+          class="border-t border-gray-100 hover:bg-indigo-50/30 transition"
+        >
+          <td class="px-6 py-3 text-gray-500">{{ categoria.id }}</td>
+          <td class="px-6 py-3 font-medium text-gray-800">
+            {{ categoria.nombre }}
+          </td>
+          <td class="px-6 py-3">
+            {{ categoria.descripcion || '—' }}
+          </td>
+          <td class="px-6 py-3 text-center">
+            <button
+              (click)="eliminarCategoria(categoria.id)"
+              class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg shadow-sm transition text-sm font-medium flex items-center gap-1 mx-auto"
+            >
+              🗑️ <span>Eliminar</span>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Mensaje sin categorías -->
+  <div
+    *ngIf="!cargando && categorias.length === 0"
+    class="flex flex-col items-center justify-center py-20 text-gray-500"
+  >
+    <img
+      src="https://cdn-icons-png.flaticon.com/512/4076/4076500.png"
+      alt="No data"
+      class="w-20 h-20 opacity-70 mb-3"
+    />
+    <p class="text-lg">Aún no hay categorías registradas.</p>
   </div>
 </div>

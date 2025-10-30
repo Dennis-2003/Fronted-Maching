@@ -1,18 +1,19 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 
-// ✅ Interfaz del producto
+/** 🔹 Interfaz Producto */
 export interface Producto {
   id?: number;
   nombre: string;
   descripcion?: string;
   precioCompra?: number;
-  precioVenta: number; 
+  precioVenta: number;
   stock: number;
-  stockMinimo?: string;
+  stockMinimo?: number | string;
   categoria?: { id?: number; nombre?: string };
   sede?: { id?: number; nombre?: string };
+  proveedor?: { id?: number; nombre?: string };
 }
 
 @Injectable({
@@ -23,42 +24,63 @@ export class ProductoService {
 
   constructor(private http: HttpClient) {}
 
-
+  /** 🔹 Crear un nuevo producto */
   crearProducto(producto: Producto): Observable<Producto> {
     return this.http.post<Producto>(this.apiUrl, producto);
   }
 
-
+  /** 🔹 Eliminar producto por ID */
   eliminarProducto(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
+
+  /** 🔹 Obtener producto por ID */
   obtenerProductoPorId(id: number): Observable<Producto> {
     return this.http.get<Producto>(`${this.apiUrl}/${id}`);
   }
 
+  /** 🔹 Listar productos (con soporte a paginación opcional) */
+  listarProductos(limite: number = 100, pagina: number = 0): Observable<Producto[]> {
+    const params = new HttpParams()
+      .set('limite', limite.toString())
+      .set('pagina', pagina.toString());
 
-  listarProductos(): Observable<Producto[]> {
-    return this.http.get<any>(this.apiUrl).pipe(
-      map(res => {
-        // 🧩 1. Estructura con "_incorporado"
-        if (res._incorporado && res._incorporado['lista de productos']) {
-          return res._incorporado['lista de productos'].map((p: any) => this.mapProducto(p));
-        }
-
-        // 🧩 2. Estructura HAL con "_embedded"
-        if (res._embedded && res._embedded.productoList) {
+    return this.http.get<Producto[]>(this.apiUrl, { params }).pipe(
+      map((res: any) => {
+        if (Array.isArray(res)) return res.map(p => this.mapProducto(p));
+        if (res._embedded && res._embedded.productoList)
           return res._embedded.productoList.map((p: any) => this.mapProducto(p));
-        }
-
-        // 🧩 3. Array plano
-        if (Array.isArray(res)) {
-          return res.map((p: any) => this.mapProducto(p));
-        }
-
         return [];
       })
     );
   }
+
+  /** 🔹 Alias usado por otros componentes */
+  getProductos(): Observable<Producto[]> {
+    return this.listarProductos();
+  }
+
+  /** 🔹 Buscar productos por nombre (autocompletado o filtro) */
+  buscarProductos(nombre: string): Observable<Producto[]> {
+    const params = new HttpParams().set('nombre', nombre);
+    return this.http.get<Producto[]>(`${this.apiUrl}/buscar`, { params }).pipe(
+      map(res => res.map(p => this.mapProducto(p)))
+    );
+  }
+
+  /** 🔹 Listar productos con bajo stock */
+  listarBajoStock(): Observable<Producto[]> {
+    return this.http.get<Producto[]>(`${this.apiUrl}/bajo-stock`).pipe(
+      map(res => res.map(p => this.mapProducto(p)))
+    );
+  }
+
+  /** 🔹 Reiniciar todos los productos (vaciar tabla y resetear IDs) */
+  resetProductos(): Observable<string> {
+    return this.http.delete(`${this.apiUrl}/reset`, { responseType: 'text' });
+  }
+
+  /** 🔹 Mapear respuesta backend → modelo Producto */
   private mapProducto(p: any): Producto {
     return {
       id: p.id,
@@ -66,10 +88,11 @@ export class ProductoService {
       descripcion: p.descripcion,
       precioCompra: p.precioCompra ?? 0,
       precioVenta: p.precioVenta ?? 0,
-      stock: p.existencias ?? p.stock ?? 0,
-      stockMinimo: p.stockMinimo,
-      categoria: p.categoria,
-      sede: p.sede
+      stock: p.stock ?? 0,
+      stockMinimo: p.stockMinimo ?? 5,
+      categoria: p.categoria ?? undefined,
+      sede: p.sede ?? undefined,
+      proveedor: p.proveedor ?? undefined
     };
   }
 }
