@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 
-/** 🔹 Interfaz Producto */
+/* Interfaz Producto */
 export interface Producto {
   id?: number;
   nombre: string;
@@ -24,22 +24,22 @@ export class ProductoService {
 
   constructor(private http: HttpClient) {}
 
-  /** 🔹 Crear un nuevo producto */
+  /* Crear un nuevo producto */
   crearProducto(producto: Producto): Observable<Producto> {
     return this.http.post<Producto>(this.apiUrl, producto);
   }
 
-  /** 🔹 Eliminar producto por ID */
+  /* Eliminar producto por ID */
   eliminarProducto(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
-  /** 🔹 Obtener producto por ID */
+  /* Obtener producto por ID */
   obtenerProductoPorId(id: number): Observable<Producto> {
     return this.http.get<Producto>(`${this.apiUrl}/${id}`);
   }
 
-  /** 🔹 Listar productos (compatible con Spring HATEOAS) */
+  /* Listar productos (compatible con Spring HATEOAS) */
   listarProductos(limite: number = 100, pagina: number = 0): Observable<Producto[]> {
     const params = new HttpParams()
       .set('limite', limite.toString())
@@ -58,12 +58,12 @@ export class ProductoService {
     );
   }
 
-  /** 🔹 Alias usado por otros componentes */
+  /* Alias usado por otros componentes */
   getProductos(): Observable<Producto[]> {
     return this.listarProductos();
   }
 
-  /** 🔹 Buscar productos por nombre (autocompletado o filtro) */
+  /* Buscar productos por nombre (autocompletado o filtro) */
   buscarProductos(nombre: string): Observable<Producto[]> {
     const params = new HttpParams().set('nombre', nombre);
     return this.http.get<any>(`${this.apiUrl}/buscar`, { params }).pipe(
@@ -71,14 +71,14 @@ export class ProductoService {
     );
   }
 
-  /** 🔹 Listar productos con bajo stock */
+  /* Listar productos con bajo stock */
   listarBajoStock(): Observable<Producto[]> {
     return this.http.get<any>(`${this.apiUrl}/bajo-stock`).pipe(
       map(res => res._embedded?.productoList?.map((p: any) => this.mapProducto(p)) || [])
     );
   }
 
-  /** 🔹 Reiniciar todos los productos (vaciar tabla y resetear IDs) */
+  /* Reiniciar todos los productos (vaciar tabla y resetear IDs) */
   resetProductos(): Observable<string> {
     return this.http.delete(`${this.apiUrl}/reset`, { responseType: 'text' });
   }
@@ -89,7 +89,7 @@ export class ProductoService {
   }
 
 
-  /** 🔹 Mapear respuesta backend → modelo Producto */
+  /* Mapear respuesta backend → modelo Producto */
   private mapProducto(p: any): Producto {
     return {
       id: p.id,

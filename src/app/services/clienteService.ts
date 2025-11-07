@@ -17,7 +17,7 @@ export class ClienteService {
 
   constructor(private http: HttpClient) {}
 
-  /** 🔹 Listar todos los clientes */
+  /*Listar todos los clientes */
   listarClientes(): Observable<Cliente[]> {
     return this.http.get<any>(this.apiUrl).pipe(
       map((res) => {
@@ -36,12 +36,12 @@ export class ClienteService {
     );
   }
 
-  /** 🔹 Obtener cliente por su ID */
+  /*Obtener cliente por su ID */
   getClientePorId(id: number): Observable<Cliente> {
     return this.http.get<Cliente>(`${this.apiUrl}/${id}`);
   }
 
-  /** 🔹 Guardar cliente (crear o actualizar) */
+  /* Guardar cliente (crear o actualizar) */
   guardarCliente(cliente: Cliente): Observable<Cliente> {
     if (cliente.id) {
       // Si tiene ID, actualiza
@@ -52,12 +52,12 @@ export class ClienteService {
     }
   }
 
-  /** 🔹 Eliminar cliente por ID */
+  /*Eliminar cliente por ID */
   eliminarCliente(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
-  /** 🔹 Buscar clientes por nombre (para autocompletar o filtro) */
+  /*Buscar clientes por nombre (para autocompletar o filtro) */
   buscarClientes(nombre: string): Observable<Cliente[]> {
     return this.http.get<any>(`${this.apiUrl}/search?nombre=${nombre}`).pipe(
       map((res) => {

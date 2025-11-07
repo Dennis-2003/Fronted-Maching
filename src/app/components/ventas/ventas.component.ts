@@ -57,28 +57,28 @@ export class VentasComponent implements OnInit {
   cargarClientes(): void {
     this.clienteService.listarClientes().subscribe({
       next: data => this.clientes = data,
-      error: () => this.snackBar.open('❌ Error al cargar clientes', 'Cerrar', { duration: 3000 })
+      error: () => this.snackBar.open(' Error al cargar clientes', 'Cerrar', { duration: 3000 })
     });
   }
 
   cargarProductos(): void {
     this.productoService.listarProductos().subscribe({
       next: data => this.productos = data,
-      error: () => this.snackBar.open('❌ Error al cargar productos', 'Cerrar', { duration: 3000 })
+      error: () => this.snackBar.open(' Error al cargar productos', 'Cerrar', { duration: 3000 })
     });
   }
 
   cargarUsuarios(): void {
     this.usuarioService.listarUsuarios().subscribe({
       next: data => this.usuarios = data, // service ya devuelve array limpio
-      error: () => this.snackBar.open('❌ Error al cargar usuarios', 'Cerrar', { duration: 3000 })
+      error: () => this.snackBar.open(' Error al cargar usuarios', 'Cerrar', { duration: 3000 })
     });
   }
 
   cargarSedes(): void {
     this.sedeService.getSedes().subscribe({
       next: data => this.sedes = data, // service ya devuelve array limpio
-      error: () => this.snackBar.open('❌ Error al cargar sedes', 'Cerrar', { duration: 3000 })
+      error: () => this.snackBar.open(' Error al cargar sedes', 'Cerrar', { duration: 3000 })
     });
   }
 
@@ -105,7 +105,7 @@ export class VentasComponent implements OnInit {
 
   registrarCliente(): void {
     if (!this.clienteNuevo.nombre) {
-      this.snackBar.open('⚠️ El nombre del cliente es obligatorio.', 'Cerrar', { duration: 3000 });
+      this.snackBar.open(' El nombre del cliente es obligatorio.', 'Cerrar', { duration: 3000 });
       return;
     }
     this.clienteService.guardarCliente(this.clienteNuevo).subscribe({
@@ -114,29 +114,29 @@ export class VentasComponent implements OnInit {
         this.clienteSeleccionado = clienteCreado;
         this.modoNuevoCliente = false;
         this.clienteNuevo = { nombre: '', email: '', telefono: '' };
-        this.snackBar.open('✅ Cliente registrado correctamente.', 'Cerrar', { duration: 3000 });
+        this.snackBar.open('Cliente registrado correctamente.', 'Cerrar', { duration: 3000 });
       },
-      error: () => this.snackBar.open('❌ Error al registrar cliente.', 'Cerrar', { duration: 3000 })
+      error: () => this.snackBar.open(' Error al registrar cliente.', 'Cerrar', { duration: 3000 })
     });
   }
 
   private construirVenta(): VentaRequest | null {
     if (this.detalles.length === 0) {
-      this.snackBar.open('⚠️ Agregue al menos un producto.', 'Cerrar', { duration: 3000 });
+      this.snackBar.open(' Agregue al menos un producto.', 'Cerrar', { duration: 3000 });
       return null;
     }
     if (!this.clienteSeleccionado && !this.clienteNuevo.nombre) {
-      this.snackBar.open('⚠️ Complete los datos del cliente.', 'Cerrar', { duration: 3000 });
+      this.snackBar.open(' Complete los datos del cliente.', 'Cerrar', { duration: 3000 });
       return null;
     }
     if (!this.usuarioSeleccionado || !this.usuarioSeleccionado.id) {
-      this.snackBar.open('⚠️ Seleccione un usuario que realiza la venta.', 'Cerrar', { duration: 3000 });
+      this.snackBar.open(' Seleccione un usuario que realiza la venta.', 'Cerrar', { duration: 3000 });
       return null;
     }
 
     const sedeId = this.sedeSeleccionada?.id ?? this.usuarioSeleccionado.sede?.id;
     if (!sedeId) {
-      this.snackBar.open('⚠️ No se ha podido determinar la sede.', 'Cerrar', { duration: 3000 });
+      this.snackBar.open('No se ha podido determinar la sede.', 'Cerrar', { duration: 3000 });
       return null;
     }
 
@@ -151,7 +151,7 @@ export class VentasComponent implements OnInit {
       clienteNombre: this.clienteSeleccionado ? undefined : this.clienteNuevo.nombre,
       clienteEmail: this.clienteSeleccionado ? undefined : this.clienteNuevo.email,
       clienteTelefono: this.clienteSeleccionado ? undefined : this.clienteNuevo.telefono,
-      usuarioId: this.usuarioSeleccionado.id!, // 🔹 operador ! asegura que no sea undefined
+      usuarioId: this.usuarioSeleccionado.id!,
       sedeId,
       detalles: detallesRequest
     };
@@ -162,12 +162,12 @@ export class VentasComponent implements OnInit {
     if (!venta) return;
     this.ventasService.registrarVenta(venta).subscribe({
       next: () => {
-        this.snackBar.open('✅ Venta registrada correctamente.', 'Cerrar', { duration: 3000 });
+        this.snackBar.open('Venta registrada correctamente.', 'Cerrar', { duration: 3000 });
         this.resetFormulario();
       },
       error: err => {
         console.error('Error al registrar venta:', err);
-        this.snackBar.open('❌ Error al registrar venta. Revisa los datos.', 'Cerrar', { duration: 4000 });
+        this.snackBar.open(' Error al registrar venta. Revisa los datos.', 'Cerrar', { duration: 4000 });
       }
     });
   }

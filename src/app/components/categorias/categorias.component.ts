@@ -21,7 +21,7 @@ export class CategoriasComponent implements OnInit {
     this.cargarCategorias();
   }
 
-  /** 🔹 Obtener lista de categorías */
+  /*lista de categorías */
   cargarCategorias(): void {
     this.cargando = true;
     this.categoriaService.getCategorias().subscribe({
@@ -37,7 +37,7 @@ export class CategoriasComponent implements OnInit {
     });
   }
 
-  /** 🔹 Crear una nueva categoría */
+  /*Crear una nueva categoría */
   agregarCategoria(): void {
     if (!this.nuevaCategoria.nombre.trim()) {
       alert('⚠️ El nombre de la categoría es obligatorio.');
@@ -57,7 +57,7 @@ export class CategoriasComponent implements OnInit {
     });
   }
 
-  /** 🔹 Eliminar una categoría */
+  /*Eliminar una categoría */
   eliminarCategoria(id?: number): void {
     if (!id) return;
     if (!confirm('¿Deseas eliminar esta categoría?')) return;

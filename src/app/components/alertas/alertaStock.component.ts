@@ -30,7 +30,8 @@ export class AlertasStockComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.refrescoSub?.unsubscribe(); // Detener el intervalo al salir del componente
+    // Detener el intervalo al salir del componente
+    this.refrescoSub?.unsubscribe();
   }
 
   cargarAlertas(): void {

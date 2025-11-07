@@ -1,14 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ReporteService, Reporte } from '../../services/reporteService';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms'; // 👈 Importa esto
-import { CommonModule, CurrencyPipe } from '@angular/common'; // 👈 importa CurrencyPipe
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { CommonModule, CurrencyPipe } from '@angular/common';
 
 
 @Component({
   selector: 'app-reporte',
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, CommonModule, CurrencyPipe], // 👈 agrégalo aquí
+  imports: [FormsModule, ReactiveFormsModule, CommonModule, CurrencyPipe],
   templateUrl: './reportes.component.html',
   styleUrls: ['./reportes.component.css']
 })

@@ -42,7 +42,7 @@ export class HistorialVentasComponent implements OnInit {
     this.cargarResumen();
   }
 
-  /** 🔹 Cargar todos los productos */
+  /*Cargar todos los productos */
   cargarProductos(): void {
     this.ventasService.getProductos().subscribe({
       next: data => this.productos = data,
@@ -50,7 +50,7 @@ export class HistorialVentasComponent implements OnInit {
     });
   }
 
-  /** 🔹 Cargar todas las ventas */
+  /*Cargar todas las ventas */
   cargarHistorial(): void {
     this.cargando = true;
     this.ventasService.listarVentas().subscribe({
@@ -67,18 +67,18 @@ export class HistorialVentasComponent implements OnInit {
     });
   }
 
-  /** 🔹 Mostrar nombre del producto por productoId */
+  /*Mostrar nombre del producto por productoId */
   getNombreProducto(productoId: number): string {
     const producto = this.productos.find(p => p.id === productoId);
     return producto ? producto.nombre : `Producto ${productoId}`;
   }
 
-  /** 🔹 Toggle mostrar/ocultar detalles */
+  /*Toggle mostrar/ocultar detalles */
   toggleDetalles(venta: VentaConDetalles): void {
     venta.mostrarDetalles = !venta.mostrarDetalles;
   }
 
-  /** 🔹 Aplicar filtros por sede o rango de fechas */
+  /*Aplicar filtros por sede o rango de fechas */
   filtrar(): void {
     const { sedeId, fechaInicio, fechaFin } = this.filtroForm.value;
 
@@ -104,7 +104,7 @@ export class HistorialVentasComponent implements OnInit {
     }
   }
 
-  /** 🔹 Obtener resumen general de todas las ventas */
+  /*Obtener resumen general de todas las ventas */
   cargarResumen(): void {
     this.ventasService.obtenerResumenVentas().subscribe({
       next: data => this.resumen = { totalVentas: data.totalVentas ?? 0, montoTotal: data.montoTotal ?? 0 },
@@ -116,7 +116,7 @@ export class HistorialVentasComponent implements OnInit {
     });
   }
 
-  /** 🔹 Calcular resumen basado en ventas filtradas */
+  /*Calcular resumen basado en ventas filtradas */
   private cargarResumenFiltrado(ventasFiltradas: VentaConDetalles[]): void {
     const totalVentas = ventasFiltradas.length;
     const montoTotal = ventasFiltradas.reduce((sum, v) => sum + v.total, 0);

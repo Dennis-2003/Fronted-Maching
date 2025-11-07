@@ -66,21 +66,21 @@ export class ProductosComponent implements OnInit {
     });
   }
 
-  // ✅ MÉTODO CORREGIDO PARA EXTRAER LOS PROVEEDORES DEL JSON HATEOAS
+  //MÉTODO PARA EXTRAER LOS PROVEEDORES DEL JSON HATEOAS
   cargarProveedores(): void {
     this.proveedorService.getProveedores().subscribe({
       next: (data) => {
         // Extrae la lista de proveedores desde _embedded.proveedorDTOList
         this.proveedores = data._embedded?.proveedorDTOList || [];
-        console.log('✅ Proveedores cargados:', this.proveedores);
+        console.log('Proveedores cargados:', this.proveedores);
       },
-      error: (err) => console.error('❌ Error al cargar proveedores', err)
+      error: (err) => console.error('Error al cargar proveedores', err)
     });
   }
 
   agregarProducto(): void {
     if (!this.nuevoProducto.nombre.trim()) {
-      alert('⚠️ El nombre del producto es obligatorio.');
+      alert(' El nombre del producto es obligatorio.');
       return;
     }
 
@@ -98,13 +98,13 @@ export class ProductosComponent implements OnInit {
 
     this.productoService.crearProducto(payload).subscribe({
       next: () => {
-        alert('✅ Producto agregado correctamente.');
+        alert('Producto agregado correctamente.');
         this.cargarProductos();
         this.resetForm();
       },
       error: (err) => {
         console.error('Error creando producto:', err);
-        alert('❌ Error al crear producto.');
+        alert('Error al crear producto.');
       }
     });
   }
@@ -115,12 +115,12 @@ export class ProductosComponent implements OnInit {
 
     this.productoService.eliminarProducto(id).subscribe({
       next: () => {
-        alert('🗑️ Producto eliminado correctamente.');
+        alert('Producto eliminado correctamente.');
         this.cargarProductos();
       },
       error: (err) => {
         console.error('Error eliminando producto', err);
-        alert('❌ Error al eliminar producto.');
+        alert(' Error al eliminar producto.');
       }
     });
   }

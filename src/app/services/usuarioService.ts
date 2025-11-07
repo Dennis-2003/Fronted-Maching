@@ -25,14 +25,14 @@ export class UsuarioService {
 
   constructor(private http: HttpClient) { }
 
-  // 🔹 Listar usuarios con _embedded del backend
+  //Listar usuarios con _embedded del backend
   listarUsuarios(): Observable<Usuario[]> {
     return this.http.get<any>(this.apiUrl).pipe(
       map(response => response._embedded?.usuarioList || [])
     );
   }
 
-  // 🔹 Crear un usuario
+  // Crear un usuario
   crearUsuario(
     usuario: { nombre: string; email: string; password: string; rol: 'ADMIN' | 'USER' },
     rolHeader: string
@@ -41,7 +41,7 @@ export class UsuarioService {
     return this.http.post<Usuario>(`${this.apiUrl}/crear`, usuario, { headers });
   }
 
-  // 🔹 Eliminar un usuario por ID
+  // Eliminar un usuario por ID
   eliminarUsuario(id: number): Observable<void> {
     const usuarioLocal = JSON.parse(localStorage.getItem('usuario') || '{}');
     const rol = usuarioLocal?.rol || 'USER';

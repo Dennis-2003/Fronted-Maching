@@ -3,13 +3,13 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { UsuarioService } from '../../services/usuarioService';
 import { ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { FilterPipe } from '../../pipes/filter.pipe'; // 👈 Importa tu pipe aquí
+import { FilterPipe } from '../../pipes/filter.pipe';
 
 @Component({
   selector: 'app-usuarios',
   templateUrl: './usuarios.component.html',
   styleUrls: ['./usuarios.component.css'],
-  imports: [ReactiveFormsModule, CommonModule] // 👈 agrégalo aquí también
+  imports: [ReactiveFormsModule, CommonModule]
 })
 export class UsuariosComponent implements OnInit {
   usuarioForm!: FormGroup;

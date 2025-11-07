@@ -16,27 +16,26 @@ export interface Proveedor {
 })
 export class ProveedorService {
 
-  // 🔹 URL base del backend Spring Boot
+  //  URL base del backend Spring Boot
   private apiUrl = 'http://localhost:9090/api/proveedores';
 
   constructor(private http: HttpClient) {}
 
   /**
-   * 🔹 Listar todos los proveedores (GET)
+   *  Listar todos los proveedores (GET)
    */
   getProveedores(): Observable<any> {
     return this.http.get<any>(this.apiUrl);
   }
 
-  /**
-   * 🔹 Obtener un proveedor por ID (GET)
+  /** Obtener un proveedor por ID (GET)
    */
   getProveedorById(id: number): Observable<Proveedor> {
     return this.http.get<Proveedor>(`${this.apiUrl}/${id}`);
   }
 
   /**
-   * 🔹 Crear un nuevo proveedor (POST)
+ Crear un nuevo proveedor (POST)
    */
   crearProveedor(proveedor: Proveedor): Observable<Proveedor> {
     const headers = new HttpHeaders({
@@ -48,8 +47,7 @@ export class ProveedorService {
     return this.http.post<Proveedor>(this.apiUrl, proveedor, { headers });
   }
 
-  /**
-   * 🔹 Actualizar un proveedor existente (PUT)
+  /** Actualizar un proveedor existente (PUT)
    */
   actualizarProveedor(id: number, proveedor: Proveedor): Observable<Proveedor> {
     const headers = new HttpHeaders({
@@ -60,8 +58,7 @@ export class ProveedorService {
     return this.http.put<Proveedor>(`${this.apiUrl}/${id}`, proveedor, { headers });
   }
 
-  /**
-   * 🔹 Eliminar un proveedor por ID (DELETE)
+  /** Eliminar un proveedor por ID (DELETE)
    */
   eliminarProveedor(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);

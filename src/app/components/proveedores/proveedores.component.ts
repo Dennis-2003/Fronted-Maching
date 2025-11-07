@@ -26,10 +26,10 @@ export class ProveedoresComponent implements OnInit {
       next: (data) => {
         // Si el backend devuelve datos en formato HATEOAS
         this.proveedores = data._embedded?.proveedorDTOList || data;
-        console.log('✅ Proveedores cargados:', this.proveedores);
+        console.log('Proveedores cargados:', this.proveedores);
       },
       error: (err) => {
-        console.error('❌ Error al cargar proveedores:', err);
+        console.error('Error al cargar proveedores:', err);
         alert('Error al cargar los proveedores.');
       }
     });
@@ -43,13 +43,13 @@ export class ProveedoresComponent implements OnInit {
 
     this.proveedorService.crearProveedor(this.nuevoProveedor).subscribe({
       next: (data) => {
-        console.log('✅ Proveedor creado:', data);
+        console.log('Proveedor creado:', data);
         alert('Proveedor registrado correctamente.');
         this.nuevoProveedor = { nombre: '', ruc: '', telefono: '', direccion: '' };
         this.cargarProveedores();
       },
       error: (err) => {
-        console.error('❌ Error al crear proveedor:', err);
+        console.error('Error al crear proveedor:', err);
         alert('Error al registrar el proveedor.');
       }
     });
@@ -59,12 +59,12 @@ export class ProveedoresComponent implements OnInit {
     if (confirm('¿Seguro que deseas eliminar este proveedor?')) {
       this.proveedorService.eliminarProveedor(id).subscribe({
         next: () => {
-          console.log('🗑️ Proveedor eliminado con ID:', id);
+          console.log('Proveedor eliminado con ID:', id);
           alert('Proveedor eliminado correctamente.');
           this.cargarProveedores();
         },
         error: (err) => {
-          console.error('❌ Error al eliminar proveedor:', err);
+          console.error(' Error al eliminar proveedor:', err);
           alert('Error al eliminar el proveedor.');
         }
       });
