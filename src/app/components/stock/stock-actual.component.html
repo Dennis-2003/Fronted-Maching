@@ -1,0 +1,53 @@
+<div class="max-w-7xl mx-auto p-4">
+  <!-- Filtro de sedes -->
+  <div class="mb-4 flex items-center gap-2">
+    <label for="sede" class="font-semibold text-gray-700">Filtrar por sede:</label>
+    <select
+      id="sede"
+      [(ngModel)]="filtroSedeId"
+      (change)="filtrarPorSede()"
+      class="border border-gray-300 rounded-lg px-3 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
+    >
+      <option [value]="undefined">Todas las sedes</option>
+      <option *ngFor="let s of sedes" [value]="s.id">{{ s.nombre }}</option>
+    </select>
+  </div>
+
+  <!-- Tabla de productos -->
+  <div class="overflow-x-auto">
+    <table class="min-w-full bg-white shadow-md rounded-lg overflow-hidden">
+      <thead class="bg-blue-600 text-white">
+        <tr>
+          <th class="px-4 py-2 text-left">Producto</th>
+          <th class="px-4 py-2 text-left">Sede</th>
+          <th class="px-4 py-2 text-left">Stock</th>
+          <th class="px-4 py-2 text-left">Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let p of productos"
+          class="border-b last:border-b-0 hover:bg-gray-50"
+        >
+          <td class="px-4 py-2">{{ p.nombre }}</td>
+          <td class="px-4 py-2">{{ p.sede?.nombre || 'Sin sede' }}</td>
+          <td class="px-4 py-2">
+            <input
+              type="number"
+              [(ngModel)]="p.stock"
+              class="w-20 border border-gray-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </td>
+          <td class="px-4 py-2">
+            <button
+              (click)="actualizarStock(p, p.stock)"
+              class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-lg transition-colors"
+            >
+              Actualizar
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

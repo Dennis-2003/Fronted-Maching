@@ -1,0 +1,87 @@
+<div class="p-6 bg-white rounded-2xl shadow-md">
+  <h2 class="text-2xl font-bold mb-6 text-gray-800">📊 Historial de Ventas</h2>
+
+  <!-- 🔹 Filtros -->
+  <form [formGroup]="filtroForm" (ngSubmit)="filtrar()" class="flex flex-wrap gap-4 mb-6">
+    <input type="number" formControlName="sedeId" placeholder="ID de sede"
+           class="border rounded-lg px-3 py-2 w-36" />
+    <input type="date" formControlName="fechaInicio" class="border rounded-lg px-3 py-2" />
+    <input type="date" formControlName="fechaFin" class="border rounded-lg px-3 py-2" />
+    <button type="submit"
+            class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg">
+      Filtrar
+    </button>
+  </form>
+
+  <!-- 🔹 Estado de carga -->
+  <div *ngIf="cargando" class="text-gray-500 text-center py-4">Cargando ventas...</div>
+
+  <!-- 🔹 Error -->
+  <div *ngIf="mensajeError" class="text-red-500 text-center py-4">{{ mensajeError }}</div>
+
+  <!-- 🔹 Tabla de ventas -->
+  <div *ngIf="ventas.length > 0; else noVentas">
+    <table class="min-w-full border border-gray-200 rounded-lg overflow-hidden">
+      <thead class="bg-gray-100 text-gray-700">
+        <tr>
+          <th class="p-3 text-left">ID</th>
+          <th class="p-3 text-left">Cliente</th>
+          <th class="p-3 text-left">Fecha</th>
+          <th class="p-3 text-right">Total (S/)</th>
+          <th class="p-3 text-center">Detalles</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let venta of ventas">
+          <tr class="border-t hover:bg-gray-50">
+            <td class="p-3">{{ venta.id }}</td>
+            <td class="p-3">{{ venta.cliente.nombre }}</td>
+            <td class="p-3">{{ venta.fecha | date:'short' }}</td>
+            <td class="p-3 text-right font-semibold text-green-700">{{ venta.total | number:'1.2-2' }}</td>
+            <td class="p-3 text-center">
+              <button (click)="toggleDetalles(venta)" class="text-blue-600 hover:underline">
+                {{ venta.mostrarDetalles ? 'Ocultar' : 'Mostrar' }}
+              </button>
+            </td>
+          </tr>
+
+          <!-- 🔹 Subtabla de detalles -->
+          <tr *ngIf="venta.mostrarDetalles">
+            <td colspan="5" class="p-3">
+              <table class="w-full border border-gray-200">
+                <thead class="bg-gray-50 text-gray-600">
+                  <tr>
+                    <th class="p-2 text-left">Producto</th>
+                    <th class="p-2 text-right">Cantidad</th>
+                    <th class="p-2 text-right">Precio Unitario (S/)</th>
+                    <th class="p-2 text-right">Subtotal (S/)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let d of venta.detalles" class="border-t">
+                    <td class="p-2">{{ getNombreProducto(d.productoId) }}</td>
+                    <td class="p-2 text-right">{{ d.cantidad }}</td>
+                    <td class="p-2 text-right">{{ d.precioUnitario | number:'1.2-2' }}</td>
+                    <td class="p-2 text-right">{{ d.cantidad * d.precioUnitario | number:'1.2-2' }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 🔹 Sin ventas -->
+  <ng-template #noVentas>
+    <div class="text-gray-500 text-center py-4">No se encontraron ventas registradas.</div>
+  </ng-template>
+
+  <!-- 🔹 Resumen general -->
+  <div class="mt-8 bg-gray-50 p-4 rounded-lg border">
+    <h3 class="text-lg font-semibold text-gray-700 mb-2">Resumen General</h3>
+    <p>Total de ventas: <span class="font-bold">{{ resumen.totalVentas }}</span></p>
+    <p>Monto total: <span class="font-bold text-green-700">S/ {{ resumen.montoTotal | number:'1.2-2' }}</span></p>
+  </div>
+</div>

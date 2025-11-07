@@ -15,7 +15,7 @@ export interface Reporte {
   providedIn: 'root'
 })
 export class ReporteService {
-  private apiUrl = 'http://localhost:9090/api/reportes';
+  private apiUrl = 'http://127.0.0.1:5000/api/predicciones';
 
   constructor(private http: HttpClient) {}
 

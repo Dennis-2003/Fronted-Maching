@@ -1,67 +1,204 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, AfterViewInit, AfterViewChecked } from '@angular/core';
+import { Router, NavigationEnd } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { RouterModule, RouterOutlet } from '@angular/router';
+import { RouterModule } from '@angular/router';
+import { filter } from 'rxjs/operators';
+
+interface MenuItem {
+  id: string;
+  icon: string;
+  label: string;
+  path: string;
+  badge?: number;
+  color: string;
+}
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-imports: [CommonModule, RouterModule, RouterOutlet],
-
-  template: `
-  <div class="dashboard-container">
-    <aside class="sidebar">
-      <h3>Menú</h3>
-      <ul>
-        <li><a routerLink="productos" routerLinkActive="active">Productos</a></li>
-        <li><a routerLink="alertas" routerLinkActive="active">Alertas</a></li>
-        <li><a routerLink="categorias" routerLinkActive="active">Categorías</a></li>
-        <li><a routerLink="clientes" routerLinkActive="active">Clientes</a></li>
-        <li><a routerLink="proveedores" routerLinkActive="active">Proveedores</a></li>
-        <li><a routerLink="reportes" routerLinkActive="active">Reportes</a></li>
-        <li><a routerLink="stock" routerLinkActive="active">Stock</a></li>
-        <li><a routerLink="usuarios" routerLinkActive="active">Usuarios</a></li>
-        <li><a routerLink="ventas" routerLinkActive="active">Ventas</a></li>
-        <li><a routerLink="sede" routerLinkActive="active">sede</a></li>
-        <li><a routerLink="prediccion" routerLinkActive="active">prediccion</a></li>
-
-      </ul>
-    </aside>
-
-    <main class="content">
-      <router-outlet></router-outlet>
-    </main>
-  </div>
-  `,
-  styles: [`
-    .dashboard-container {
-      display: flex;
-      height: 100vh;
-    }
-    .sidebar {
-      width: 220px;
-      background: #2d3436;
-      color: #fff;
-      padding: 20px;
-    }
-    .sidebar ul {
-      list-style: none;
-      padding: 0;
-    }
-    .sidebar li {
-      margin: 10px 0;
-    }
-    .sidebar a {
-      color: #dfe6e9;
-      text-decoration: none;
-    }
-    .sidebar a.active {
-      font-weight: bold;
-      color: #00cec9;
-    }
-    .content {
-      flex: 1;
-      padding: 20px;
-    }
-  `]
+  imports: [RouterModule, FormsModule, CommonModule],
+  templateUrl: './dashboard.component.html',
+  styleUrls: ['./dashboard.component.css']
 })
-export class DashboardComponent {}
+export class DashboardComponent implements OnInit {
+  sidebarOpen = true;
+  activeMenu = 'productos';
+  searchQuery = '';
+  usuario: any;
+
+  menuItems: MenuItem[] = [
+    {
+      id: 'productos',
+      icon: 'package',
+      label: 'Productos',
+      path: '/dashboard/productos',
+      color: 'blue'
+    },
+    {
+      id: 'alertas',
+      icon: 'alert-triangle',
+      label: 'Alertas Stock',
+      path: '/dashboard/alertas',
+      badge: 5,
+      color: 'red'
+    },
+    {
+      id: 'categorias',
+      icon: 'folder-tree',
+      label: 'Categorías',
+      path: '/dashboard/categorias',
+      color: 'purple'
+    },
+    {
+      id: 'clientes',
+      icon: 'users',
+      label: 'Clientes',
+      path: '/dashboard/clientes',
+      color: 'green'
+    },
+    {
+      id: 'proveedores',
+      icon: 'truck',
+      label: 'Proveedores',
+      path: '/dashboard/proveedores',
+      color: 'orange'
+    },
+    {
+      id: 'ventas',
+      icon: 'shopping-cart',
+      label: 'Ventas',
+      path: '/dashboard/ventas',
+      color: 'indigo'
+    },
+    {
+     id: 'historial',
+     icon: 'clock',
+     label: 'Historial Ventas',
+     path: '/dashboard/historial',
+      color: 'teal'
+     },
+
+    {
+      id: 'stock',
+      icon: 'bar-chart-3',
+      label: 'Stock',
+      path: '/dashboard/stock',
+      color: 'cyan'
+    },
+    {
+      id: 'reportes',
+      icon: 'file-text',
+      label: 'Reportes',
+      path: '/dashboard/reportes',
+      color: 'gray'
+    },
+    {
+      id: 'sede',
+      icon: 'map-pin',
+      label: 'Sede',
+      path: '/dashboard/sede',
+      color: 'pink'
+    },
+    {
+      id: 'prediccion',
+      icon: 'trending-up',
+      label: 'Predicción',
+      path: '/dashboard/prediccion',
+      color: 'emerald'
+    },
+    {
+      id: 'usuarios',
+      icon: 'user-circle',
+      label: 'Usuarios',
+      path: '/dashboard/usuarios',
+      color: 'violet'
+    },
+  ];
+
+  constructor(private router: Router) {}
+
+  ngOnInit(): void {
+    // Inicialización del componente
+    const usuarioStorage = localStorage.getItem('usuario');
+    if (usuarioStorage) {
+      this.usuario = JSON.parse(usuarioStorage);
+    }
+  }
+
+  toggleSidebar(): void {
+    this.sidebarOpen = !this.sidebarOpen;
+  }
+
+  setActiveMenu(menuId: string, path: string): void {
+    this.activeMenu = menuId;
+    this.router.navigate([path]);
+  }
+
+  logout(): void {
+    localStorage.removeItem('usuario');
+    this.router.navigate(['/login']);
+  }
+
+  getFilteredMenuItems(): MenuItem[] {
+    return this.menuItems.filter(item =>
+      item.label.toLowerCase().includes(this.searchQuery.toLowerCase())
+    );
+  }
+
+  getColorClasses(color: string, isActive: boolean): string {
+    const colorMap: { [key: string]: { active: string; inactive: string } } = {
+      blue: {
+        active: 'bg-blue-500 text-white',
+        inactive: 'text-blue-600 hover:bg-blue-50'
+      },
+      red: {
+        active: 'bg-red-500 text-white',
+        inactive: 'text-red-600 hover:bg-red-50'
+      },
+      purple: {
+        active: 'bg-purple-500 text-white',
+        inactive: 'text-purple-600 hover:bg-purple-50'
+      },
+      green: {
+        active: 'bg-green-500 text-white',
+        inactive: 'text-green-600 hover:bg-green-50'
+      },
+      orange: {
+        active: 'bg-orange-500 text-white',
+        inactive: 'text-orange-600 hover:bg-orange-50'
+      },
+      indigo: {
+        active: 'bg-indigo-500 text-white',
+        inactive: 'text-indigo-600 hover:bg-indigo-50'
+      },
+      cyan: {
+        active: 'bg-cyan-500 text-white',
+        inactive: 'text-cyan-600 hover:bg-cyan-50'
+      },
+      gray: {
+        active: 'bg-gray-500 text-white',
+        inactive: 'text-gray-600 hover:bg-gray-50'
+      },
+      pink: {
+        active: 'bg-pink-500 text-white',
+        inactive: 'text-pink-600 hover:bg-pink-50'
+      },
+      emerald: {
+        active: 'bg-emerald-500 text-white',
+        inactive: 'text-emerald-600 hover:bg-emerald-50'
+      },
+      violet: {
+        active: 'bg-violet-500 text-white',
+        inactive: 'text-violet-600 hover:bg-violet-50'
+      }
+    };
+
+    const colors = colorMap[color] || colorMap['blue'];
+    return isActive ? colors.active : colors.inactive;
+  }
+
+  getActiveMenuItem(): MenuItem | undefined {
+    return this.menuItems.find(item => item.id === this.activeMenu);
+  }
+}

@@ -17,32 +17,60 @@ export class ClienteService {
 
   constructor(private http: HttpClient) {}
 
-  // 🔹 Listar todos los clientes
+  /** 🔹 Listar todos los clientes */
   listarClientes(): Observable<Cliente[]> {
     return this.http.get<any>(this.apiUrl).pipe(
-      map(res => res._embedded?.clientes || res._embedded?.clienteList || [])
+      map((res) => {
+        if (Array.isArray(res)) return res; // Caso 1: respuesta simple
+        if (res._embedded && res._embedded.clienteList) {
+          // Caso 2: respuesta HATEOAS
+          return res._embedded.clienteList.map((c: any) => ({
+            id: c.id,
+            nombre: c.nombre,
+            email: c.email,
+            telefono: c.telefono
+          }));
+        }
+        return [];
+      })
     );
   }
 
-  // 🔹 Obtener un cliente por su ID
+  /** 🔹 Obtener cliente por su ID */
   getClientePorId(id: number): Observable<Cliente> {
     return this.http.get<Cliente>(`${this.apiUrl}/${id}`);
   }
 
-  // 🔹 Crear un nuevo cliente
-  crearCliente(cliente: Cliente): Observable<Cliente> {
-    return this.http.post<Cliente>(this.apiUrl, cliente);
+  /** 🔹 Guardar cliente (crear o actualizar) */
+  guardarCliente(cliente: Cliente): Observable<Cliente> {
+    if (cliente.id) {
+      // Si tiene ID, actualiza
+      return this.http.put<Cliente>(`${this.apiUrl}/${cliente.id}`, cliente);
+    } else {
+      // Si no tiene ID, crea uno nuevo
+      return this.http.post<Cliente>(this.apiUrl, cliente);
+    }
   }
 
-  // 🔹 Eliminar cliente por ID
+  /** 🔹 Eliminar cliente por ID */
   eliminarCliente(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
-  // 🔹 Buscar clientes por nombre (para autocompletar en VentasComponent)
+  /** 🔹 Buscar clientes por nombre (para autocompletar o filtro) */
   buscarClientes(nombre: string): Observable<Cliente[]> {
     return this.http.get<any>(`${this.apiUrl}/search?nombre=${nombre}`).pipe(
-      map(res => res._embedded?.clientes || res._embedded?.clienteList || [])
+      map((res) => {
+        if (res._embedded && res._embedded.clienteList) {
+          return res._embedded.clienteList.map((c: any) => ({
+            id: c.id,
+            nombre: c.nombre,
+            email: c.email,
+            telefono: c.telefono
+          }));
+        }
+        return [];
+      })
     );
   }
 }

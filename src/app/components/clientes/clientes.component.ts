@@ -62,7 +62,7 @@ export class ClientesComponent implements OnInit {
     ref.afterClosed().subscribe(result => {
       if (result) {
         // result contiene {nombre, email, telefono}
-        this.clienteService.crearCliente(result).subscribe({
+        this.clienteService.guardarCliente(result).subscribe({
           next: clienteCreado => {
             // backend puede devolver el objeto nuevo; si no, recarga todo
             if (clienteCreado && clienteCreado.id) {

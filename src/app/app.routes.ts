@@ -7,22 +7,23 @@ import { CategoriasComponent } from './components/categorias/categorias.componen
 import { ClientesComponent } from './components/clientes/clientes.component';
 import { ProveedoresComponent } from './components/proveedores/proveedores.component';
 import { ReporteComponent } from './components/reportes/reportes.component';
-import { StockComponent } from './components/stock/stock.component';
+import { StockComponent } from './components/stock/stock-actual.component';
 import { UsuariosComponent } from './components/usuarios/usuarios.component';
 import { BienvenidaComponent } from './pages/bienvenida/bienvenida.component';
 import { VentasComponent } from './components/ventas/ventas.component';
 import { SedeComponent } from './components/sede/sede.component';
 import { PrediccionComponent } from './components/prediccion/prediccion.component';
+import { HistorialVentasComponent } from './components/historial-ventas/historial.component';
 
 export const routes: Routes = [
-  // 👋 Pantalla inicial
+  // Pantalla inicial
   { path: '', redirectTo: 'bienvenida', pathMatch: 'full' },
   { path: 'bienvenida', component: BienvenidaComponent },
 
-  // 🔐 Login
+  // Login
   { path: 'login', component: LoginComponent },
 
-  // 🧭 Dashboard con menú lateral
+  // Dashboard con menú lateral
   {
     path: 'dashboard',
     component: DashboardComponent,
@@ -36,11 +37,13 @@ export const routes: Routes = [
       { path: 'reportes', component: ReporteComponent },
       { path: 'stock', component: StockComponent },
       { path: 'usuarios', component: UsuariosComponent },
-      {path:  'ventas', component:VentasComponent},
-      {path: 'sede' , component: SedeComponent},
-      {path: 'prediccion' ,component: PrediccionComponent }
+      { path: 'ventas', component: VentasComponent },
+      { path: 'sede', component: SedeComponent },
+      { path: 'prediccion', component: PrediccionComponent },
+      { path: 'historial', component: HistorialVentasComponent } // ✅ minúscula
     ],
   },
 
+  // Ruta por defecto si no existe
   { path: '**', redirectTo: 'login' }
 ];

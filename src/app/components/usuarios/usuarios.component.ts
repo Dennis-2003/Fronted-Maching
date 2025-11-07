@@ -9,7 +9,7 @@ import { FilterPipe } from '../../pipes/filter.pipe'; // 👈 Importa tu pipe aq
   selector: 'app-usuarios',
   templateUrl: './usuarios.component.html',
   styleUrls: ['./usuarios.component.css'],
-  imports: [ReactiveFormsModule, CommonModule, FilterPipe] // 👈 agrégalo aquí también
+  imports: [ReactiveFormsModule, CommonModule] // 👈 agrégalo aquí también
 })
 export class UsuariosComponent implements OnInit {
   usuarioForm!: FormGroup;

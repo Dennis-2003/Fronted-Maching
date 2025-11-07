@@ -39,17 +39,20 @@ export class ProductoService {
     return this.http.get<Producto>(`${this.apiUrl}/${id}`);
   }
 
-  /** 🔹 Listar productos (con soporte a paginación opcional) */
+  /** 🔹 Listar productos (compatible con Spring HATEOAS) */
   listarProductos(limite: number = 100, pagina: number = 0): Observable<Producto[]> {
     const params = new HttpParams()
       .set('limite', limite.toString())
       .set('pagina', pagina.toString());
 
-    return this.http.get<Producto[]>(this.apiUrl, { params }).pipe(
-      map((res: any) => {
-        if (Array.isArray(res)) return res.map(p => this.mapProducto(p));
-        if (res._embedded && res._embedded.productoList)
+    return this.http.get<any>(this.apiUrl, { params }).pipe(
+      map(res => {
+        if (res._embedded?.productoList) {
           return res._embedded.productoList.map((p: any) => this.mapProducto(p));
+        }
+        if (Array.isArray(res)) {
+          return res.map(p => this.mapProducto(p));
+        }
         return [];
       })
     );
@@ -63,15 +66,15 @@ export class ProductoService {
   /** 🔹 Buscar productos por nombre (autocompletado o filtro) */
   buscarProductos(nombre: string): Observable<Producto[]> {
     const params = new HttpParams().set('nombre', nombre);
-    return this.http.get<Producto[]>(`${this.apiUrl}/buscar`, { params }).pipe(
-      map(res => res.map(p => this.mapProducto(p)))
+    return this.http.get<any>(`${this.apiUrl}/buscar`, { params }).pipe(
+      map(res => res._embedded?.productoList?.map((p: any) => this.mapProducto(p)) || [])
     );
   }
 
   /** 🔹 Listar productos con bajo stock */
   listarBajoStock(): Observable<Producto[]> {
-    return this.http.get<Producto[]>(`${this.apiUrl}/bajo-stock`).pipe(
-      map(res => res.map(p => this.mapProducto(p)))
+    return this.http.get<any>(`${this.apiUrl}/bajo-stock`).pipe(
+      map(res => res._embedded?.productoList?.map((p: any) => this.mapProducto(p)) || [])
     );
   }
 
@@ -79,6 +82,12 @@ export class ProductoService {
   resetProductos(): Observable<string> {
     return this.http.delete(`${this.apiUrl}/reset`, { responseType: 'text' });
   }
+
+  // productoService.ts (agregar método)
+  actualizarStock(id: number, nuevoStock: number) {
+  return this.http.put<Producto>(`${this.apiUrl}/${id}?nuevoStock=${nuevoStock}`, {});
+  }
+
 
   /** 🔹 Mapear respuesta backend → modelo Producto */
   private mapProducto(p: any): Producto {

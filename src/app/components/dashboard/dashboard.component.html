@@ -1,20 +1,207 @@
-<div class="dashboard-container">
-  <aside class="sidebar">
-    <h2>Sistema Inventario</h2>
-    <ul>
-      <li *ngFor="let item of menuItems">
-        <a routerLink="{{item.route}}" routerLinkActive="active">{{ item.name }}</a>
-      </li>
-    </ul>
+<div class="flex h-screen bg-gray-50 overflow-hidden">
+  <!-- Sidebar -->
+  <aside
+    [ngClass]="sidebarOpen ? 'w-72' : 'w-20'"
+    class="bg-white shadow-2xl transition-all duration-300 ease-in-out flex flex-col border-r border-gray-100">
 
-    <div class="user-info" *ngIf="usuario$ | async as user">
-      <p><strong>{{ user.nombre }}</strong></p>
-      <p>{{ user.rol }}</p>
-      <button (click)="logout()">Cerrar sesión</button>
+    <!-- Header del Sidebar -->
+    <div class="p-4 border-b border-gray-100 flex items-center justify-between min-h-[80px]">
+      <ng-container *ngIf="sidebarOpen">
+        <div class="flex items-center gap-3 flex-1">
+          <div class="w-11 h-11 bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h1 class="text-lg font-bold text-gray-800 truncate">Sistema</h1>
+            <p class="text-xs text-gray-500 truncate">Gestión Empresarial</p>
+          </div>
+        </div>
+        <button
+          (click)="toggleSidebar()"
+          class="p-2 hover:bg-gray-100 rounded-lg transition-all duration-200 hover:scale-110 flex-shrink-0"
+          title="Cerrar menú">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </ng-container>
+
+      <button
+        *ngIf="!sidebarOpen"
+        (click)="toggleSidebar()"
+        class="p-2 hover:bg-gray-100 rounded-lg transition-all duration-200 mx-auto hover:scale-110"
+        title="Abrir menú">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Barra de Búsqueda -->
+    <div *ngIf="sidebarOpen" class="p-4 border-b border-gray-50">
+      <div class="relative">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input
+          type="text"
+          placeholder="Buscar menú..."
+          [(ngModel)]="searchQuery"
+          class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all bg-gray-50 hover:bg-white" />
+      </div>
+    </div>
+
+    <!-- Título del Menú -->
+    <div *ngIf="sidebarOpen" class="px-6 py-3 bg-gradient-to-r from-gray-50 to-transparent">
+      <h2 class="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+        <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full"></span>
+        Menú Principal
+      </h2>
+    </div>
+
+    <!-- Items del Menú -->
+    <nav class="flex-1 overflow-y-auto py-3 px-3 space-y-1 custom-scrollbar">
+      <button
+        *ngFor="let item of getFilteredMenuItems()"
+        (click)="setActiveMenu(item.id, item.path)"
+        [ngClass]="{
+          'bg-gradient-to-r shadow-lg scale-[1.02]': activeMenu === item.id,
+          'hover:scale-[1.01]': activeMenu !== item.id
+        }"
+        [class]="getColorClasses(item.color, activeMenu === item.id) + ' w-full flex items-center gap-3 px-4 py-3.5 rounded-xl transition-all duration-200 group relative font-medium'"
+        [title]="item.label">
+
+        <!-- Icono del menú -->
+        <div [ngClass]="sidebarOpen ? '' : 'mx-auto'">
+          <ng-container [ngSwitch]="item.icon">
+            <!-- Productos -->
+            <svg *ngSwitchCase="'package'" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+            <!-- Alertas -->
+            <svg *ngSwitchCase="'alert-triangle'" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <!-- Categorías -->
+            <svg *ngSwitchCase="'folder-tree'" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+            </svg>
+            <!-- Clientes -->
+            <svg *ngSwitchCase="'users'" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- Proveedores -->
+            <svg *ngSwitchCase="'truck'" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+            </svg>
+            <!-- Ventas -->
+            <svg *ngSwitchCase="'shopping-cart'" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            <!-- Stock -->
+            <svg *ngSwitchCase="'bar-chart-3'" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            <!-- Reportes -->
+            <svg *ngSwitchCase="'file-text'" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <!-- Sede -->
+            <svg *ngSwitchCase="'map-pin'" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <!-- Predicción -->
+            <svg *ngSwitchCase="'trending-up'" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+            <!-- Usuarios -->
+            <svg *ngSwitchCase="'user-circle'" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </ng-container>
+        </div>
+
+        <!-- Label y Badge -->
+        <ng-container *ngIf="sidebarOpen">
+          <span class="flex-1 text-left text-sm">
+            {{ item.label }}
+          </span>
+
+          <!-- Badge de notificaciones -->
+          <span
+            *ngIf="item.badge"
+            [ngClass]="activeMenu === item.id ? 'bg-white/25 text-white' : 'bg-red-500 text-white'"
+            class="px-2.5 py-0.5 text-xs font-bold rounded-full shadow-sm animate-pulse">
+            {{ item.badge }}
+          </span>
+
+          <!-- Chevron para item activo -->
+          <svg
+            *ngIf="activeMenu === item.id"
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-4 h-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        </ng-container>
+
+        <!-- Badge flotante cuando el sidebar está cerrado -->
+        <div
+          *ngIf="!sidebarOpen && item.badge"
+          class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center shadow-lg animate-bounce">
+          {{ item.badge }}
+        </div>
+      </button>
+
+      <!-- Mensaje cuando no hay resultados -->
+      <div *ngIf="getFilteredMenuItems().length === 0 && sidebarOpen" class="text-center py-8 px-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 mx-auto text-gray-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <p class="text-sm text-gray-500">No se encontraron resultados</p>
+      </div>
+    </nav>
+
+    <!-- Botón de Cerrar Sesión -->
+    <div class="p-4 border-t border-gray-100 bg-gray-50">
+      <button
+        (click)="logout()"
+        [ngClass]="sidebarOpen ? '' : 'justify-center'"
+        class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-600 hover:bg-red-50 transition-all duration-200 font-medium hover:shadow-md group"
+        title="Cerrar sesión">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+        </svg>
+        <span *ngIf="sidebarOpen" class="text-sm">Cerrar Sesión</span>
+      </button>
     </div>
   </aside>
 
-  <main class="main-content">
-    <router-outlet></router-outlet>
+  <!-- Contenido Principal -->
+  <main class="flex-1 overflow-auto bg-gradient-to-br from-gray-50 to-gray-100">
+    <div class="p-6 lg:p-8">
+      <div class="max-w-7xl mx-auto">
+        <!-- Contenedor de Router Outlet -->
+        <router-outlet></router-outlet>
+
+        <!-- Contenido por defecto cuando no hay vista activa -->
+        <div *ngIf="!getActiveMenuItem()" class="text-center py-20">
+          <div class="inline-block p-6 bg-white rounded-2xl shadow-lg mb-6">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-20 h-20 text-indigo-500 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <h2 class="text-3xl font-bold text-gray-800 mb-3">¡Bienvenido al Dashboard!</h2>
+          <p class="text-gray-600 max-w-md mx-auto">
+            Selecciona una opción del menú lateral para comenzar a gestionar tu información.
+          </p>
+        </div>
+      </div>
+    </div>
   </main>
 </div>

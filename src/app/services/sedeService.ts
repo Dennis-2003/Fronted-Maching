@@ -17,7 +17,7 @@ export class SedeService {
 
   constructor(private http: HttpClient) {}
 
-  // 🔹 Obtener todas las sedes (mantiene tu versión original que funciona)
+  // Obtener todas las sedes
   getSedes(): Observable<Sede[]> {
     return this.http.get<Sede[]>(this.apiUrl).pipe(
       map(res => {
@@ -27,17 +27,17 @@ export class SedeService {
     );
   }
 
-  // 🔹 Crear una nueva sede
+  // Crear una nueva sede
   createSede(sede: Sede): Observable<Sede> {
     return this.http.post<Sede>(this.apiUrl, sede);
   }
 
-  // 🔹 Actualizar una sede existente
+  // Actualizar una sede existente
   updateSede(id: number, sede: Sede): Observable<Sede> {
     return this.http.put<Sede>(`${this.apiUrl}/${id}`, sede);
   }
 
-  // 🔹 Eliminar una sede por ID
+  // Eliminar una sede por ID
   deleteSede(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }

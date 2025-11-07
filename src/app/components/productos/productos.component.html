@@ -1,206 +1,102 @@
-<div class="min-h-screen bg-gradient-to-br from-blue-50 to-gray-100 py-10 px-6 sm:px-10">
-  <!-- ENCABEZADO -->
-  <div class="flex flex-col sm:flex-row justify-between items-center mb-10">
-    <h2 class="text-3xl font-bold text-gray-800 tracking-tight flex items-center gap-3">
-      <img src="https://cdn-icons-png.flaticon.com/512/869/869636.png" alt="icon" class="w-10 h-10" />
-      Inventario de Productos 🛒
-    </h2>
-    <div class="mt-4 sm:mt-0 bg-white/80 backdrop-blur-lg shadow-md border border-gray-200 rounded-xl px-4 py-2">
-      <span class="text-sm text-gray-600 font-semibold">Total productos:</span>
-      <span class="ml-2 bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-bold text-sm">
-        {{ productos.length }}
-      </span>
-    </div>
-  </div>
+<div class="container mx-auto p-4">
 
-  <!-- FORMULARIO DE REGISTRO -->
-  <div
-    class="bg-white/80 backdrop-blur-lg rounded-2xl shadow-lg border border-gray-200 p-8 mb-12 transition-all duration-300 hover:shadow-xl"
-  >
-    <h3 class="text-2xl font-semibold text-gray-800 mb-6 flex items-center gap-2 border-b pb-3 border-blue-100">
-      <span class="text-blue-600 text-xl">➕</span> Registrar Nuevo Producto
-    </h3>
+  <!-- ===== FORMULARIO AGREGAR PRODUCTO ===== -->
+  <div class="bg-white p-4 rounded shadow mb-6">
+    <h2 class="text-lg font-semibold mb-4">Agregar Nuevo Producto</h2>
+    <form (ngSubmit)="agregarProducto()">
+      <div class="grid grid-cols-2 gap-4">
 
-    <form (ngSubmit)="agregarProducto()" #productoForm="ngForm" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <!-- Nombre -->
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Nombre *</label>
-        <input
-          type="text"
-          [(ngModel)]="nuevoProducto.nombre"
-          name="nombre"
-          required
-          placeholder="Ej. Leche Gloria 1L"
-          class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 outline-none transition"
-        />
-      </div>
-
-      <!-- Descripción -->
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
-        <input
-          type="text"
-          [(ngModel)]="nuevoProducto.descripcion"
-          name="descripcion"
-          placeholder="Ej. Entera, larga vida"
-          class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 outline-none transition"
-        />
-      </div>
-
-      <!-- Precio Compra -->
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Precio de Compra</label>
-        <div class="flex items-center border border-gray-300 rounded-lg px-3">
-          <span class="text-gray-400 text-sm mr-1">S/</span>
-          <input
-            type="number"
-            [(ngModel)]="nuevoProducto.precioCompra"
-            name="precioCompra"
-            min="0"
-            step="0.01"
-            class="w-full p-2 outline-none focus:ring-0"
-          />
+        <div>
+          <label class="block font-medium">Nombre:</label>
+          <input type="text" [(ngModel)]="nuevoProducto.nombre" name="nombre" class="border rounded w-full px-2 py-1" required>
         </div>
-      </div>
 
-      <!-- Precio Venta -->
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Precio de Venta *</label>
-        <div class="flex items-center border border-gray-300 rounded-lg px-3">
-          <span class="text-gray-400 text-sm mr-1">S/</span>
-          <input
-            type="number"
-            [(ngModel)]="nuevoProducto.precioVenta"
-            name="precioVenta"
-            required
-            min="0"
-            step="0.01"
-            class="w-full p-2 outline-none focus:ring-0"
-          />
+        <div>
+          <label class="block font-medium">Descripción:</label>
+          <input type="text" [(ngModel)]="nuevoProducto.descripcion" name="descripcion" class="border rounded w-full px-2 py-1">
         </div>
+
+        <div>
+          <label class="block font-medium">Precio Compra:</label>
+          <input type="number" [(ngModel)]="nuevoProducto.precioCompra" name="precioCompra" class="border rounded w-full px-2 py-1">
+        </div>
+
+        <div>
+          <label class="block font-medium">Precio Venta:</label>
+          <input type="number" [(ngModel)]="nuevoProducto.precioVenta" name="precioVenta" class="border rounded w-full px-2 py-1">
+        </div>
+
+        <div>
+          <label class="block font-medium">Stock:</label>
+          <input type="number" [(ngModel)]="nuevoProducto.stock" name="stock" class="border rounded w-full px-2 py-1">
+        </div>
+
+        <div>
+          <label class="block font-medium">Stock Mínimo:</label>
+          <input type="number" [(ngModel)]="nuevoProducto.stockMinimo" name="stockMinimo" class="border rounded w-full px-2 py-1">
+        </div>
+
+        <div>
+          <label class="block font-medium">Categoría:</label>
+          <select [(ngModel)]="nuevoProducto.categoria" name="categoria" class="border rounded w-full px-2 py-1">
+            <option *ngFor="let c of categorias" [ngValue]="c">{{ c.nombre }}</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-medium">Sede:</label>
+          <select [(ngModel)]="nuevoProducto.sede" name="sede" class="border rounded w-full px-2 py-1">
+            <option *ngFor="let s of sedes" [ngValue]="s">{{ s.nombre }}</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-medium">Proveedor:</label>
+          <select [(ngModel)]="nuevoProducto.proveedor" name="proveedor" class="border rounded w-full px-2 py-1">
+            <option *ngFor="let p of proveedores" [ngValue]="p">{{ p.nombre }}</option>
+          </select>
+        </div>
+
       </div>
 
-      <!-- Stock -->
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Stock *</label>
-        <input
-          type="number"
-          [(ngModel)]="nuevoProducto.stock"
-          name="stock"
-          required
-          min="0"
-          class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 outline-none transition"
-        />
-      </div>
-
-      <!-- Stock Mínimo -->
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Stock Mínimo</label>
-        <input
-          type="number"
-          [(ngModel)]="nuevoProducto.stockMinimo"
-          name="stockMinimo"
-          min="0"
-          class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 outline-none transition"
-        />
-      </div>
-
-      <!-- Sede -->
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Sede *</label>
-        <select
-          [(ngModel)]="nuevoProducto.sede"
-          name="sede"
-          required
-          class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-white focus:ring-2 focus:ring-blue-500 outline-none transition"
-        >
-          <option [ngValue]="undefined">Seleccione una sede</option>
-          <option *ngFor="let s of sedes" [ngValue]="s">{{ s.nombre }}</option>
-        </select>
-      </div>
-
-      <!-- Categoría -->
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Categoría *</label>
-        <select
-          [(ngModel)]="nuevoProducto.categoria"
-          name="categoria"
-          required
-          class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-white focus:ring-2 focus:ring-blue-500 outline-none transition"
-        >
-          <option [ngValue]="undefined">Seleccione una categoría</option>
-          <option *ngFor="let c of categorias" [ngValue]="c">{{ c.nombre }}</option>
-        </select>
-      </div>
-
-      <!-- Proveedor -->
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Proveedor *</label>
-        <select
-          [(ngModel)]="nuevoProducto.proveedor"
-          name="proveedor"
-          required
-          class="w-full border border-gray-300 rounded-lg px-4 py-2 bg-white focus:ring-2 focus:ring-blue-500 outline-none transition"
-        >
-          <option [ngValue]="undefined">Seleccione un proveedor</option>
-          <option *ngFor="let p of proveedores" [ngValue]="p">{{ p.nombre }}</option>
-        </select>
-      </div>
+      <button type="submit" class="mt-4 bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+        Agregar Producto
+      </button>
     </form>
-
-    <!-- BOTONES -->
-    <div class="flex justify-end gap-4 mt-8">
-      <button
-        type="button"
-        (click)="resetForm()"
-        class="px-6 py-2 rounded-lg bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition"
-      >
-        ♻️ Limpiar
-      </button>
-      <button
-        type="submit"
-        [disabled]="productoForm.invalid"
-        (click)="agregarProducto()"
-        class="px-6 py-2 rounded-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 transition disabled:opacity-50"
-      >
-        💾 Guardar Producto
-      </button>
-    </div>
   </div>
 
-  <!-- TABLA -->
-  <div
-    class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-lg border border-gray-200 overflow-hidden"
-  >
-    <table class="min-w-full text-sm text-gray-700">
-      <thead class="bg-blue-600 text-white uppercase text-xs font-semibold">
-        <tr>
-          <th class="px-6 py-3 text-left">Código</th>
-          <th class="px-6 py-3 text-left">Nombre</th>
-          <th class="px-6 py-3 text-left">P. Venta</th>
-          <th class="px-6 py-3 text-left">Stock</th>
-          <th class="px-6 py-3 text-left">Categoría</th>
-          <th class="px-6 py-3 text-left">Proveedor</th>
-          <th class="px-6 py-3 text-center">Acción</th>
+  <!-- ===== TABLA DE PRODUCTOS ===== -->
+  <div class="bg-white p-4 rounded shadow">
+    <h2 class="text-lg font-semibold mb-4">Lista de Productos</h2>
+    <table class="min-w-full border">
+      <thead>
+        <tr class="bg-gray-100">
+          <th class="px-4 py-2 border">Nombre</th>
+          <th class="px-4 py-2 border">Descripción</th>
+          <th class="px-4 py-2 border">Precio Compra</th>
+          <th class="px-4 py-2 border">Precio Venta</th>
+          <th class="px-4 py-2 border">Stock</th>
+          <th class="px-4 py-2 border">Stock Mínimo</th>
+          <th class="px-4 py-2 border">Categoría</th>
+          <th class="px-4 py-2 border">Sede</th>
+          <th class="px-4 py-2 border">Proveedor</th>
+          <th class="px-4 py-2 border">Acciones</th>
         </tr>
       </thead>
       <tbody>
-        <tr
-          *ngFor="let p of productos"
-          class="border-t border-gray-100 hover:bg-blue-50/40 transition"
-        >
-          <td class="px-6 py-3 text-gray-500">{{ p.id }}</td>
-          <td class="px-6 py-3 font-medium text-gray-800">{{ p.nombre }}</td>
-          <td class="px-6 py-3">{{ p.precioVenta | currency:'PEN' }}</td>
-          <td class="px-6 py-3">{{ p.stock }}</td>
-          <td class="px-6 py-3">{{ p.categoria?.nombre || '-' }}</td>
-          <td class="px-6 py-3">{{ p.proveedor?.nombre || '-' }}</td>
-          <td class="px-6 py-3 text-center">
-            <button
-              (click)="eliminarProducto(p.id)"
-              class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg shadow-sm transition text-sm font-medium"
-            >
-              🗑️ Eliminar
+        <tr *ngFor="let p of productos" class="hover:bg-gray-50">
+          <td class="px-4 py-2 border">{{ p.nombre }}</td>
+          <td class="px-4 py-2 border">{{ p.descripcion }}</td>
+          <td class="px-4 py-2 border">{{ p.precioCompra }}</td>
+          <td class="px-4 py-2 border">{{ p.precioVenta }}</td>
+          <td class="px-4 py-2 border">{{ p.stock }}</td>
+          <td class="px-4 py-2 border">{{ p.stockMinimo }}</td>
+          <td class="px-4 py-2 border">{{ p.categoria?.nombre }}</td>
+          <td class="px-4 py-2 border">{{ p.sede?.nombre }}</td>
+          <td class="px-4 py-2 border">{{ p.proveedor?.nombre }}</td>
+          <td class="px-4 py-2 border space-x-2">
+            <button (click)="eliminarProducto(p.id)" class="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600">
+              Eliminar
             </button>
           </td>
         </tr>
@@ -208,9 +104,4 @@
     </table>
   </div>
 
-  <!-- SIN DATOS -->
-  <div *ngIf="!productos.length" class="flex flex-col items-center justify-center py-16 text-gray-500">
-    <img src="https://cdn-icons-png.flaticon.com/512/2748/2748558.png" class="w-20 h-20 opacity-70 mb-3" />
-    <p class="text-lg font-medium">Aún no hay productos registrados.</p>
-  </div>
 </div>

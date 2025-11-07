@@ -1,12 +1,13 @@
 <div class="alertas-container">
-  <h2>Alertas de Stock</h2>
+  <h2>Alertas</h2>
 
   <div *ngIf="cargando" class="cargando">
     <i class="fas fa-spinner fa-spin"></i> Cargando alertas...
   </div>
 
+  <!-- Alertas normales -->
   <h3>Alertas normales</h3>
-  <div class="alertas-lista" *ngIf="!cargando && alertas.length > 0">
+  <div *ngIf="!cargando && alertas.length > 0; else sinAlertasNormales">
     <div *ngFor="let alerta of alertas" class="alerta-card normal">
       <div class="alerta-header">
         <i class="fas fa-box"></i>
@@ -16,12 +17,15 @@
       <div class="alerta-mensaje">{{ alerta.mensaje }}</div>
     </div>
   </div>
-  <div *ngIf="!cargando && alertas.length === 0" class="sin-alertas">
-    <i class="fas fa-check-circle"></i> No hay alertas por mostrar.
-  </div>
+  <ng-template #sinAlertasNormales>
+    <div class="sin-alertas">
+      <i class="fas fa-check-circle"></i> No hay alertas por mostrar.
+    </div>
+  </ng-template>
 
+  <!-- Alertas críticas -->
   <h3>Alertas críticas</h3>
-  <div class="alertas-lista" *ngIf="!cargando && alertasCriticas.length > 0">
+  <div *ngIf="!cargando && alertasCriticas.length > 0; else sinAlertasCriticas">
     <div *ngFor="let alerta of alertasCriticas" class="alerta-card critica">
       <div class="alerta-header">
         <i class="fas fa-exclamation-triangle"></i>
@@ -31,7 +35,9 @@
       <div class="alerta-mensaje">{{ alerta.mensaje }}</div>
     </div>
   </div>
-  <div *ngIf="!cargando && alertasCriticas.length === 0" class="sin-alertas">
-    <i class="fas fa-check-circle"></i> No hay alertas críticas por mostrar.
-  </div>
+  <ng-template #sinAlertasCriticas>
+    <div class="sin-alertas">
+      <i class="fas fa-check-circle"></i> No hay alertas críticas por mostrar.
+    </div>
+  </ng-template>
 </div>

@@ -1,113 +1,57 @@
-<div class="min-h-screen bg-gray-50 py-10 px-6 md:px-10">
-  <div class="max-w-7xl mx-auto">
+<div class="p-4">
+  <!-- Control de días -->
+  <div class="flex items-center gap-2 mb-4">
+    <label class="font-medium">Días:</label>
+    <input type="number" [(ngModel)]="dias" class="border rounded px-2 py-1 w-20" />
+    <button (click)="actualizarDias()" class="bg-blue-500 text-white px-4 py-1 rounded hover:bg-blue-600">
+      Cargar Predicciones
+    </button>
+  </div>
 
-    <!-- TÍTULO -->
-    <div class="flex items-center justify-between mb-8">
-      <h2 class="text-3xl font-bold text-gray-800">
-        📊 Gestión de Predicciones
-      </h2>
+  <!-- Mensajes -->
+  <div *ngIf="cargando" class="text-gray-500 mb-2">Cargando predicciones...</div>
+  <div *ngIf="error" class="text-red-500 mb-2">{{ error }}</div>
+  <div *ngIf="!cargando && predicciones.length === 0 && !error" class="text-gray-500 mb-2">
+    No hay predicciones disponibles
+  </div>
+
+  <!-- Gráfico dinámico -->
+  <div *ngIf="predicciones.length > 0" class="overflow-x-auto">
+    <h3 class="text-lg font-semibold mb-2">Gráfico de Ventas Agrupado</h3>
+
+    <!-- Leyenda -->
+    <div class="flex gap-4 mb-4">
+      <div class="flex items-center gap-1"><div class="w-4 h-4 bg-blue-500"></div><span class="text-sm">Ventas Pasadas</span></div>
+      <div class="flex items-center gap-1"><div class="w-4 h-4 bg-yellow-500"></div><span class="text-sm">Proyección Futura</span></div>
     </div>
 
-    <!-- FORMULARIO -->
-    <div class="bg-white shadow-md rounded-2xl p-8 border border-gray-100 mb-10">
-      <h3 class="text-xl font-semibold text-blue-700 mb-6">
-        {{ editMode ? '✏️ Editar Predicción' : '➕ Registrar Nueva Predicción' }}
-      </h3>
+    <!-- Barras horizontales -->
+    <div class="space-y-4">
+      <div *ngFor="let p of predicciones" class="flex items-center gap-4">
+        <!-- Nombre del producto -->
+        <div class="w-32 text-right font-medium text-gray-700">{{ p.nombreProducto }}</div>
 
-      <form [formGroup]="prediccionForm" (ngSubmit)="guardarPrediccion()" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        
-        <!-- Producto -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Producto</label>
-          <select formControlName="producto"
-                  class="w-full rounded-md border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-            <option value="">Seleccione...</option>
-            <option *ngFor="let p of productos" [value]="p.id">{{ p.nombre }}</option>
-          </select>
+        <!-- Barras -->
+        <div class="flex-1 space-y-1">
+          <!-- Ventas Pasadas -->
+          <div class="bg-gray-200 h-4 rounded relative">
+            <div class="bg-blue-500 h-4 rounded transition-all duration-500"
+                 [style.width.%]="(p.ventasPasadas / maxValor) * 100">
+              <span class="absolute right-1 top-0 text-xs text-white">{{ p.ventasPasadas }}</span>
+            </div>
+          </div>
+          <!-- Proyección Futura -->
+          <div class="bg-gray-200 h-4 rounded relative">
+            <div class="bg-yellow-500 h-4 rounded transition-all duration-500"
+                 [style.width.%]="(p.proyeccionFutura / maxValor) * 100">
+              <span class="absolute right-1 top-0 text-xs text-black">{{ p.proyeccionFutura }}</span>
+            </div>
+          </div>
         </div>
 
-        <!-- Sede -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Sede</label>
-          <select formControlName="sede"
-                  class="w-full rounded-md border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-            <option value="">Seleccione...</option>
-            <option *ngFor="let s of sedes" [value]="s.id">{{ s.nombre }}</option>
-          </select>
-        </div>
-
-        <!-- Fecha -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Fecha de Predicción</label>
-          <input type="date" formControlName="fechaPrediccion"
-                 class="w-full rounded-md border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-        </div>
-
-        <!-- Cantidad -->
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Cantidad Predicha</label>
-          <input type="number" formControlName="cantidadPredicha" min="1"
-                 class="w-full rounded-md border-gray-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-        </div>
-
-        <!-- BOTONES -->
-        <div class="col-span-full flex gap-4 justify-end mt-4">
-          <button type="submit"
-                  [disabled]="prediccionForm.invalid"
-                  class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-lg transition disabled:opacity-50">
-            {{ editMode ? 'Actualizar' : 'Guardar' }}
-          </button>
-          <button type="button" (click)="resetForm()"
-                  class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold px-6 py-2 rounded-lg transition">
-            Cancelar
-          </button>
-        </div>
-      </form>
-    </div>
-
-    <!-- TABLA -->
-    <div class="bg-white shadow-md rounded-2xl p-8 border border-gray-100">
-      <div class="flex items-center justify-between mb-6">
-        <h3 class="text-xl font-semibold text-blue-700">📋 Predicciones Registradas</h3>
+        <!-- Valores totales -->
+        <div class="w-16 text-right text-sm text-gray-600">{{ p.ventasPasadas }} / {{ p.proyeccionFutura }}</div>
       </div>
-
-      <div class="overflow-x-auto">
-        <table class="min-w-full border border-gray-200 rounded-lg overflow-hidden">
-          <thead class="bg-blue-600 text-white">
-            <tr>
-              <th class="px-4 py-2 text-left font-semibold">ID</th>
-              <th class="px-4 py-2 text-left font-semibold">Producto</th>
-              <th class="px-4 py-2 text-left font-semibold">Sede</th>
-              <th class="px-4 py-2 text-left font-semibold">Fecha</th>
-              <th class="px-4 py-2 text-left font-semibold">Cantidad</th>
-              <th class="px-4 py-2 text-center font-semibold">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let p of predicciones" class="border-t hover:bg-blue-50 transition">
-              <td class="px-4 py-2">{{ p.id }}</td>
-              <td class="px-4 py-2">{{ p.producto?.nombre }}</td>
-              <td class="px-4 py-2">{{ p.sede?.nombre }}</td>
-              <td class="px-4 py-2">{{ p.fechaPrediccion | date:'yyyy-MM-dd' }}</td>
-              <td class="px-4 py-2">{{ p.cantidadPredicha }}</td>
-              <td class="px-4 py-2 text-center">
-                <button (click)="editarPrediccion(p)"
-                        class="text-blue-600 hover:text-blue-800 font-semibold mr-3">
-                  ✏️
-                </button>
-                <button (click)="eliminarPrediccion(p.id!)"
-                        class="text-red-600 hover:text-red-800 font-semibold">
-                  🗑️
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <p *ngIf="!predicciones.length" class="text-center text-gray-500 italic py-6">
-        No hay predicciones registradas.
-      </p>
     </div>
   </div>
 </div>
