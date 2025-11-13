@@ -9,5 +9,5 @@ import { RouterOutlet } from '@angular/router';
   styleUrls: ['./app.css']
 })
 export class AppComponent {
-  protected readonly title = signal('demoinventario-frontend');
+  title = signal('demoinventario-frontend');
 }

@@ -1,25 +1,23 @@
 import { Component, OnInit } from '@angular/core';
-import { Prediccion, PrediccionService } from '../../services/prediccion.service';
-import { FormsModule } from '@angular/forms';  // Para [(ngModel)]
-import { CommonModule } from '@angular/common'; // Para *ngIf y *ngFor
-import { HttpClientModule } from '@angular/common/http'; // Para HttpClient
+import { CommonModule } from '@angular/common';
+import { Prediccion } from '../../services/prediccion.service';
+import { PrediccionService } from '../../services/prediccion.service';
+import { FormsModule } from '@angular/forms';
+import { NgIf, NgFor } from '@angular/common';
 
 @Component({
   selector: 'app-prediccion',
   templateUrl: './prediccion.component.html',
   styleUrls: ['./prediccion.component.css'],
-  standalone: true,
-  imports: [CommonModule, FormsModule, HttpClientModule]
+  imports: [CommonModule, FormsModule, NgIf, NgFor]
 })
 export class PrediccionComponent implements OnInit {
-
   predicciones: Prediccion[] = [];
   dias: number = 7;
   cargando: boolean = false;
   error: string = '';
-  maxValor: number = 100; // Valor máximo para escalar barras
 
-  constructor(private prediccionService: PrediccionService) { }
+  constructor(private prediccionService: PrediccionService) {}
 
   ngOnInit(): void {
     this.cargarPredicciones();
@@ -28,30 +26,26 @@ export class PrediccionComponent implements OnInit {
   cargarPredicciones(): void {
     this.cargando = true;
     this.error = '';
-    this.predicciones = [];
-
-    this.prediccionService.obtenerPredicciones(this.dias)
-      .subscribe({
-        next: (data) => {
-          this.predicciones = data;
-
-          // Calculamos el valor máximo de todas las barras para escalar
-          this.maxValor = Math.max(
-            ...this.predicciones.map(p => Math.max(p.ventasPasadas, p.proyeccionFutura))
-          );
-
-          this.cargando = false;
-        },
-        error: (err) => {
-          this.error = 'Error al cargar las predicciones';
-          console.error(err);
-          this.cargando = false;
-        }
-      });
+    this.prediccionService.getPredicciones(this.dias).subscribe({
+      next: (data) => {
+        this.predicciones = data;
+        this.cargando = false;
+      },
+      error: (err) => {
+        this.error = 'Error al cargar las predicciones';
+        console.error(err);
+        this.cargando = false;
+      }
+    });
   }
 
-  actualizarDias(): void {
-    this.cargarPredicciones();
+  // Función para asignar color según nivel de confianza
+  getColorConfianza(nivel: string): string {
+    switch (nivel.toUpperCase()) {
+      case 'ALTO': return 'bg-green-500 text-white';
+      case 'MEDIO': return 'bg-yellow-400 text-black';
+      case 'BAJO': return 'bg-red-500 text-white';
+      default: return 'bg-gray-300 text-black';
+    }
   }
-
 }

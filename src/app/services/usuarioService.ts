@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 
-// 🔹 Interfaz Usuario exportada
+//
 export interface Usuario {
   id?: number;
   nombre: string;

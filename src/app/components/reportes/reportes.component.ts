@@ -1,49 +1,52 @@
+import { ReporteService } from './../../services/reporteService';
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
-import { ReporteService, Reporte } from '../../services/reporteService';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { CommonModule, CurrencyPipe } from '@angular/common';
+import { Reporte } from './../../services/reporteService';
+import { FormsModule } from '@angular/forms'; // Para ngModel
+import { CommonModule } from '@angular/common';
+
 
 
 @Component({
   selector: 'app-reporte',
-  standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, CommonModule, CurrencyPipe],
   templateUrl: './reportes.component.html',
-  styleUrls: ['./reportes.component.css']
+  styleUrls: ['./reportes.component.css'],
+  imports: [FormsModule, CommonModule] // Importar FormsModule y CommonModule
 })
 export class ReporteComponent implements OnInit {
-  form!: FormGroup;
-  reportes: Reporte[] = [];
 
-  constructor(
-    private fb: FormBuilder,
-    private reporteService: ReporteService
-  ) {}
+  reportes: Reporte[] = [];
+  mes?: number;
+  anio?: number;
+  cargando = false;
+  error?: string;
+
+  constructor(private reporteService: ReporteService) { }
 
   ngOnInit(): void {
-    this.form = this.fb.group({
-      mes: [new Date().getMonth() + 1],
-      anio: [new Date().getFullYear()]
-    });
+    const hoy = new Date();
+    this.mes = hoy.getMonth() + 1;
+    this.anio = hoy.getFullYear();
+    this.obtenerReporte();
   }
 
-  generarReporte() {
-    const { mes, anio } = this.form.value;
-    this.reporteService.obtenerReporte(mes, anio).subscribe(data => {
-      this.reportes = data;
-    });
+  obtenerReporte(): void {
+    this.cargando = true;
+    this.error = undefined;
+    this.reporteService.obtenerReporte(this.mes, this.anio)
+      .subscribe({
+        next: (data) => {
+          this.reportes = data;
+          this.cargando = false;
+        },
+        error: (err) => {
+          console.error('Error al cargar reporte', err);
+          this.error = 'No se pudo cargar el reporte.';
+          this.cargando = false;
+        }
+      });
   }
 
-  descargarExcel() {
-    const { mes, anio } = this.form.value;
-    this.reporteService.descargarExcel(mes, anio).subscribe(blob => {
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `reporte_ganancias_${mes}_${anio}.xlsx`;
-      a.click();
-      window.URL.revokeObjectURL(url);
-    });
+  descargarExcel(): void {
+    this.reporteService.descargarReporteExcel(this.mes, this.anio);
   }
 }
