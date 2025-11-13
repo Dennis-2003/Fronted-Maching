@@ -22,7 +22,6 @@ export class AlertasStockComponent implements OnInit, OnDestroy {
     this.cargarAlertas();
     this.cargarAlertasCriticas();
 
-    // Refrescar cada 10 segundos
     this.refrescoSub = interval(10000).subscribe(() => {
       this.cargarAlertas();
       this.cargarAlertasCriticas();
@@ -30,7 +29,7 @@ export class AlertasStockComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    // Detener el intervalo al salir del componente
+
     this.refrescoSub?.unsubscribe();
   }
 

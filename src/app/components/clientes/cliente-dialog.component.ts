@@ -29,7 +29,7 @@ export class ClienteDialogComponent {
     private fb: FormBuilder,
     private dialogRef: MatDialogRef<ClienteDialogComponent>
   ) {
-    // ✅ Inicialización del formulario dentro del constructor
+    // Inicialización del formulario dentro del constructor
     this.form = this.fb.group({
       nombre: ['', [Validators.required, Validators.maxLength(100)]],
       email: ['', [Validators.email]],

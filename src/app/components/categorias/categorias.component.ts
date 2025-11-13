@@ -40,19 +40,19 @@ export class CategoriasComponent implements OnInit {
   /*Crear una nueva categoría */
   agregarCategoria(): void {
     if (!this.nuevaCategoria.nombre.trim()) {
-      alert('⚠️ El nombre de la categoría es obligatorio.');
+      alert(' El nombre de la categoría es obligatorio.');
       return;
     }
 
     this.categoriaService.crearCategoria(this.nuevaCategoria).subscribe({
       next: () => {
-        alert('✅ Categoría creada correctamente.');
+        alert(' Categoría creada correctamente.');
         this.cargarCategorias();
         this.nuevaCategoria = { nombre: '', descripcion: '' };
       },
       error: (err) => {
         console.error('Error al crear categoría', err);
-        alert('❌ Error al crear la categoría.');
+        alert(' Error al crear la categoría.');
       }
     });
   }
@@ -64,12 +64,12 @@ export class CategoriasComponent implements OnInit {
 
     this.categoriaService.eliminarCategoria(id).subscribe({
       next: () => {
-        alert('🗑️ Categoría eliminada correctamente.');
+        alert('Categoría eliminada correctamente.');
         this.cargarCategorias();
       },
       error: (err) => {
         console.error('Error al eliminar categoría', err);
-        alert('❌ Error al eliminar la categoría.');
+        alert('Error al eliminar la categoría.');
       }
     });
   }

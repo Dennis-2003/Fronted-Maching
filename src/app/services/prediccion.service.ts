@@ -19,14 +19,13 @@ export interface Prediccion {
   providedIn: 'root'
 })
 export class PrediccionService {
-  // URL base del backend (Spring Boot)
   private baseUrl = 'http://localhost:9090/api/ia';
 
   constructor(private http: HttpClient) {}
 
   /**
    * Obtiene predicciones de todos los productos
-   * @param dias Número de días a predecir (opcional, por ahora solo se envía como query)
+   * @param dias
    */
   getPredicciones(dias: number = 7): Observable<Prediccion[]> {
     return this.http.get<Prediccion[]>(`${this.baseUrl}/predicciones?dias=${dias}`);
@@ -34,15 +33,13 @@ export class PrediccionService {
 
   /**
    * Obtiene la predicción de un producto específico
-   * @param productoId ID del producto
+   * @param productoId
    */
   getPrediccionProducto(productoId: number): Observable<Prediccion[]> {
     return this.http.get<Prediccion[]>(`${this.baseUrl}/prediccion/${productoId}`);
   }
 
-  /**
-   * Endpoint de prueba para obtener predicciones rápidas
-   */
+
   testPredicciones(): Observable<Prediccion[]> {
     return this.http.get<Prediccion[]>(`${this.baseUrl}/test`);
   }

@@ -62,7 +62,7 @@ export class UsuariosComponent implements OnInit {
     });
   }
 
-  // 👇 Alternativa sin pipe (opcional)
+  //  Alternativa sin pipe (opcional)
   get adminCount(): number {
     return this.usuarios.filter(u => u.rol === 'ADMIN').length;
   }
