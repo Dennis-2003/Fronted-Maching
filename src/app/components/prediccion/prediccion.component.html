@@ -1,8 +1,17 @@
 <div class="p-6">
   <h1 class="text-2xl font-bold mb-4">Predicciones de Productos</h1>
 
-  <!-- Selector de días -->
-  <div class="mb-4 flex items-center space-x-2">
+  <!-- Selector de días y producto -->
+  <div class="mb-4 flex items-center space-x-3">
+
+    <label for="productoId" class="font-medium">Producto ID:</label>
+    <input
+      type="number"
+      id="productoId"
+      [(ngModel)]="productoId"
+      class="border rounded px-2 py-1 w-20"
+      min="1">
+
     <label for="dias" class="font-medium">Días a predecir:</label>
     <input
       type="number"
@@ -10,6 +19,7 @@
       [(ngModel)]="dias"
       class="border rounded px-2 py-1 w-20"
       min="1" max="30">
+
     <button
       (click)="cargarPredicciones()"
       class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-1 rounded">
@@ -21,33 +31,71 @@
   <div *ngIf="cargando" class="text-blue-500 mb-2">Cargando predicciones...</div>
   <div *ngIf="error" class="text-red-500 mb-2">{{ error }}</div>
 
-  <!-- Tabla de predicciones -->
-  <div class="overflow-x-auto">
-    <table class="min-w-full border border-gray-200">
-      <thead class="bg-gray-100">
-        <tr>
-          <th class="py-2 px-4 border-b">Producto</th>
-          <th class="py-2 px-4 border-b">Ventas Pasadas</th>
-          <th class="py-2 px-4 border-b">Proyección Futura</th>
-          <th class="py-2 px-4 border-b">Crecimiento (%)</th>
-          <th class="py-2 px-4 border-b">Ganancia Estimada</th>
-          <th class="py-2 px-4 border-b">Nivel Confianza</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let p of predicciones" class="hover:bg-gray-50">
-          <td class="py-2 px-4 border-b">{{ p.nombre_producto }}</td>
-          <td class="py-2 px-4 border-b">{{ p.ventas_pasadas }}</td>
-          <td class="py-2 px-4 border-b">{{ p.proyeccion_futura }}</td>
-          <td class="py-2 px-4 border-b">{{ p.porcentaje_crecimiento | number:'1.0-2' }}%</td>
-          <td class="py-2 px-4 border-b">{{ p.ganancia_estimada | currency:'USD':'symbol':'1.2-2' }}</td>
-          <td class="py-2 px-4 border-b">
-            <span class="px-2 py-1 rounded" [ngClass]="getColorConfianza(p.nivel_confianza)">
-              {{ p.nivel_confianza }}
-            </span>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+  <!-- Fecha -->
+  <div *ngIf="fecha_prediccion" class="text-gray-700 mb-4">
+    <strong>Fecha de Predicción:</strong> {{ fecha_prediccion }}
   </div>
+
+  <!-- Recorrer sedes -->
+  <div *ngFor="let sede of sedes" class="mb-10">
+
+    <h2 class="text-xl font-bold mb-3 text-blue-600">
+      📍 {{ sede.sede_nombre }} (ID: {{ sede.sede_id }})
+    </h2>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-full border border-gray-200">
+        <thead class="bg-gray-100">
+          <tr>
+            <th class="py-2 px-4 border-b">Producto</th>
+            <th class="py-2 px-4 border-b">Ventas Pasadas</th>
+            <th class="py-2 px-4 border-b">Proyección</th>
+            <th class="py-2 px-4 border-b">Crecimiento (%)</th>
+            <th class="py-2 px-4 border-b">Ganancia Estimada</th>
+            <th class="py-2 px-4 border-b">Confianza</th>
+            <th class="py-2 px-4 border-b">yhat Lower</th>
+            <th class="py-2 px-4 border-b">yhat Upper</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let p of sede.productos" class="hover:bg-gray-50">
+
+            <td class="py-2 px-4 border-b">{{ p.nombre_producto }}</td>
+
+            <td class="py-2 px-4 border-b">{{ p.ventas_pasadas }}</td>
+
+            <td class="py-2 px-4 border-b">{{ p.proyeccion_futura }}</td>
+
+            <td class="py-2 px-4 border-b">
+              {{ p.porcentaje_crecimiento | number:'1.0-2' }}%
+            </td>
+
+            <td class="py-2 px-4 border-b">
+              {{ p.ganancia_estimada | currency:'USD':'symbol':'1.2-2' }}
+            </td>
+
+            <td class="py-2 px-4 border-b">
+              <span class="px-2 py-1 rounded"
+                    [ngClass]="getColorConfianza(p.nivel_confianza)">
+                {{ p.nivel_confianza }}
+              </span>
+            </td>
+
+            <td class="py-2 px-4 border-b">{{ p.yhat_lower }}</td>
+
+            <td class="py-2 px-4 border-b">{{ p.yhat_upper }}</td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Si no hay productos -->
+    <div *ngIf="sede.productos.length === 0" class="text-gray-500 mt-4">
+      No hay datos para esta sede.
+    </div>
+
+  </div>
+
 </div>

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 // ======= Interfaces del modelo =======
 export interface Cliente {
@@ -13,16 +14,21 @@ export interface Cliente {
 export interface Producto {
   id: number;
   nombre: string;
-  precioCompra?: number;
+  precioCompra: number;  // obligatorio para cálculo de ganancia
   precioVenta: number;
   stock: number;
   stockMinimo: number;
 }
 
-export interface DetalleVentaRequest {
+// Extiende DetalleVentaDTO para incluir precioCompra
+export interface DetalleVentaDTO {
+  id?: number;
   productoId: number;
+  nombreProducto?: string;
   cantidad: number;
   precioUnitario: number;
+  precioCompra?: number; // nuevo campo
+  subtotal: number;
 }
 
 export interface VentaRequest {
@@ -32,18 +38,30 @@ export interface VentaRequest {
   clienteTelefono?: string;
   usuarioId: number;
   sedeId: number;
-  detalles: DetalleVentaRequest[];
+  detalles: DetalleVentaDTO[];
 }
 
-export interface VentaResponse {
+// Respuesta de ventas para frontend
+export interface VentaConDetalles {
   id: number;
   fecha: string;
   total: number;
-  cliente: Cliente;
-  usuario?: any;
-  sede?: any;
-  detalles: DetalleVentaRequest[];
+
+  clienteId?: number | null;
+  nombreCliente?: string;
+  emailCliente?: string;
+
+  usuarioId?: number | null;
+  nombreUsuario?: string;
+  emailUsuario?: string;
+
+  sedeId?: number | null;
+  nombreSede?: string;
+  direccionSede?: string;
+
+  detalles: DetalleVentaDTO[]; // ahora cada detalle puede incluir precioCompra
 }
+
 // =====================================
 
 @Injectable({
@@ -51,68 +69,49 @@ export interface VentaResponse {
 })
 export class VentasService {
   private apiUrl = 'http://localhost:9090/api/ventas';
+  private apiUrlProductos = 'http://localhost:9090/api/productos';
 
   constructor(private http: HttpClient) {}
 
-  /*Obtener todos los clientes */
+  // Clientes
   getClientes(): Observable<Cliente[]> {
     return this.http.get<Cliente[]>(`${this.apiUrl}/clientes`);
   }
 
-  /* Crear un nuevo cliente */
   crearCliente(cliente: Cliente): Observable<Cliente> {
     return this.http.post<Cliente>(`${this.apiUrl}/clientes`, cliente);
   }
 
-  /* Obtener todos los productos */
+  // Productos
   getProductos(): Observable<Producto[]> {
-    return this.http.get<Producto[]>(`${this.apiUrl}/productos`);
+    return this.http.get<Producto[]>(this.apiUrlProductos);
   }
 
-  /*Registrar una nueva venta */
-  registrarVenta(venta: VentaRequest): Observable<VentaResponse> {
-    if (!venta.usuarioId || !venta.sedeId) {
-      throw new Error('usuarioId y sedeId son obligatorios para registrar la venta');
-    }
-    if (!venta.detalles || venta.detalles.length === 0) {
-      throw new Error('La venta debe tener al menos un detalle de producto');
-    }
-    return this.http.post<VentaResponse>(this.apiUrl, venta);
+  // Ventas
+  registrarVenta(venta: VentaRequest): Observable<VentaConDetalles> {
+    return this.http.post<VentaConDetalles>(this.apiUrl, venta);
   }
 
-  /* Listar todas las ventas */
-  listarVentas(): Observable<VentaResponse[]> {
-    return this.http.get<any>(this.apiUrl).pipe(
-      map(res => res._embedded?.ventaList || [])
-    );
+  listarVentas(): Observable<VentaConDetalles[]> {
+    return this.http.get<{ _embedded: { ventaConDetallesDTOList: VentaConDetalles[] } }>(this.apiUrl)
+      .pipe(
+        map(res => res._embedded?.ventaConDetallesDTOList ?? [])
+      );
   }
 
-  /*Eliminar una venta */
+  listarVentasPorSede(sedeId: number): Observable<VentaConDetalles[]> {
+    return this.http.get<VentaConDetalles[]>(`${this.apiUrl}/sede/${sedeId}`);
+  }
+
   eliminarVenta(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
-  /* Listar ventas por sede */
-  listarVentasPorSede(sedeId: number): Observable<VentaResponse[]> {
-    return this.http.get<any>(`${this.apiUrl}/sede/${sedeId}`).pipe(
-      map(res => res._embedded?.ventaList || [])
-    );
-  }
-
-  /* Filtrar ventas por rango de fechas */
-  listarVentasPorFecha(inicio: string, fin: string): Observable<VentaResponse[]> {
-    return this.http.get<any>(`${this.apiUrl}/filtrar?inicio=${inicio}&fin=${fin}`).pipe(
-      map(res => res._embedded?.ventaList || [])
-    );
-  }
-
-  /* Obtener resumen general de ventas */
   obtenerResumenVentas(): Observable<{ totalVentas: number; montoTotal: number }> {
-    return this.http.get<{ totalVentas: number; montoTotal: number }>(`${this.apiUrl}/resumen`).pipe(
-      map(res => ({
-        totalVentas: res.totalVentas ?? 0,
-        montoTotal: res.montoTotal ?? 0
-      }))
-    );
+    return this.http.get<{ totalVentas: number; montoTotal: number }>(`${this.apiUrl}/resumen`);
+  }
+
+  listarVentasPorFecha(inicio: string, fin: string): Observable<VentaConDetalles[]> {
+    return this.http.get<VentaConDetalles[]>(`${this.apiUrl}/fecha?inicio=${inicio}&fin=${fin}`);
   }
 }

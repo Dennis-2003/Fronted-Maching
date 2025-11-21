@@ -1,9 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Prediccion } from '../../services/prediccion.service';
-import { PrediccionService } from '../../services/prediccion.service';
+import { CommonModule, NgIf, NgFor } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NgIf, NgFor } from '@angular/common';
+import { PrediccionService } from '../../services/prediccion.service';
 
 @Component({
   selector: 'app-prediccion',
@@ -12,37 +10,47 @@ import { NgIf, NgFor } from '@angular/common';
   imports: [CommonModule, FormsModule, NgIf, NgFor]
 })
 export class PrediccionComponent implements OnInit {
-  predicciones: Prediccion[] = [];
+
+  fecha_prediccion: string = '';
+  sedes: any[] = [];
+
   dias: number = 7;
+  productoId: number = 1;
+
   cargando: boolean = false;
   error: string = '';
 
   constructor(private prediccionService: PrediccionService) {}
 
-  ngOnInit(): void {
-    this.cargarPredicciones();
-  }
+  ngOnInit(): void {}
 
   cargarPredicciones(): void {
     this.cargando = true;
     this.error = '';
-    this.prediccionService.getPredicciones(this.dias).subscribe({
+
+    this.prediccionService.getPredicciones(this.dias, this.productoId).subscribe({
       next: (data) => {
-        this.predicciones = data;
+        console.log("Datos recibidos:", data);
+
+        // ✔ Ajustamos según la estructura REAL del backend
+        this.fecha_prediccion = data.fecha_prediccion;
+        this.sedes = data.sedes;
+
         this.cargando = false;
       },
       error: (err) => {
-        this.error = 'Error al cargar las predicciones';
         console.error(err);
+        this.error = '❌ Error al cargar las predicciones';
         this.cargando = false;
       }
     });
   }
 
-  // Función para asignar color según nivel de confianza
   getColorConfianza(nivel: string): string {
+    if (!nivel) return 'bg-gray-300 text-black';
+
     switch (nivel.toUpperCase()) {
-      case 'ALTO': return 'bg-green-500 text-white';
+      case 'ALTO': return 'bg-green-600 text-white';
       case 'MEDIO': return 'bg-yellow-400 text-black';
       case 'BAJO': return 'bg-red-500 text-white';
       default: return 'bg-gray-300 text-black';

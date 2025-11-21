@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-// Interfaz que representa una predicción
-export interface Prediccion {
+// Estructura interna (producto)
+export interface PrediccionProducto {
   producto_id: number;
   nombre_producto: string;
   ventas_pasadas: number;
@@ -15,32 +15,39 @@ export interface Prediccion {
   yhat_upper: number;
 }
 
+// Estructura de cada sede
+export interface PrediccionSede {
+  sede_id: number;
+  sede_nombre: string;
+  productos: PrediccionProducto[];
+}
+
+// Estructura total que devuelve el backend
+export interface PrediccionResponse {
+  fecha_prediccion: string;
+  sedes: PrediccionSede[];
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class PrediccionService {
+
   private baseUrl = 'http://localhost:9090/api/ia';
 
   constructor(private http: HttpClient) {}
 
   /**
-   * Obtiene predicciones de todos los productos
-   * @param dias
+   * Obtiene predicciones por días para un producto
+   * BACKEND devuelve OBJETO, no lista
    */
-  getPredicciones(dias: number = 7): Observable<Prediccion[]> {
-    return this.http.get<Prediccion[]>(`${this.baseUrl}/predicciones?dias=${dias}`);
+  getPredicciones(dias: number, productoId: number): Observable<PrediccionResponse> {
+    return this.http.get<PrediccionResponse>(
+      `${this.baseUrl}/predicciones/${dias}?productoId=${productoId}`
+    );
   }
 
-  /**
-   * Obtiene la predicción de un producto específico
-   * @param productoId
-   */
-  getPrediccionProducto(productoId: number): Observable<Prediccion[]> {
-    return this.http.get<Prediccion[]>(`${this.baseUrl}/prediccion/${productoId}`);
-  }
-
-
-  testPredicciones(): Observable<Prediccion[]> {
-    return this.http.get<Prediccion[]>(`${this.baseUrl}/test`);
+  testPredicciones(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/test`);
   }
 }

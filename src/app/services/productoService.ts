@@ -87,6 +87,26 @@ export class ProductoService {
   actualizarStock(id: number, nuevoStock: number) {
   return this.http.put<Producto>(`${this.apiUrl}/${id}?nuevoStock=${nuevoStock}`, {});
   }
+  /* Listar productos con paginación */
+listarProductosPagina(pagina: number = 0, limite: number = 20): Observable<Producto[]> {
+  const params = new HttpParams()
+    .set('pagina', pagina.toString())
+    .set('limite', limite.toString());
+
+  return this.http.get<any>(this.apiUrl, { params }).pipe(
+    map(res => {
+      // Si el backend usa HATEOAS
+      if (res._embedded?.productoList) {
+        return res._embedded.productoList.map((p: any) => this.mapProducto(p));
+      }
+      // Si devuelve un array directo
+      if (Array.isArray(res)) {
+        return res.map(p => this.mapProducto(p));
+      }
+      return [];
+    })
+  );
+}
 
 
   /* Mapear respuesta backend → modelo Producto */

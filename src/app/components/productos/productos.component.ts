@@ -19,6 +19,11 @@ export class ProductosComponent implements OnInit {
   categorias: Categoria[] = [];
   proveedores: Proveedor[] = [];
 
+  // Variables de paginación
+  paginaActual: number = 0;
+  limite: number = 20;
+  tieneMas: boolean = true;
+
   nuevoProducto: Producto = {
     nombre: '',
     descripcion: '',
@@ -46,10 +51,25 @@ export class ProductosComponent implements OnInit {
   }
 
   cargarProductos(): void {
-    this.productoService.listarProductos().subscribe({
-      next: (data) => (this.productos = data),
+    this.productoService.listarProductosPagina(this.paginaActual, this.limite).subscribe({
+      next: (data) => {
+        this.productos = data;
+        this.tieneMas = data.length === this.limite; // Si hay menos, ya no hay más páginas
+      },
       error: (err) => console.error('Error al cargar productos', err)
     });
+  }
+
+  siguientePagina(): void {
+    if (!this.tieneMas) return;
+    this.paginaActual++;
+    this.cargarProductos();
+  }
+
+  anteriorPagina(): void {
+    if (this.paginaActual === 0) return;
+    this.paginaActual--;
+    this.cargarProductos();
   }
 
   cargarSedes(): void {
@@ -66,11 +86,9 @@ export class ProductosComponent implements OnInit {
     });
   }
 
-  //MÉTODO PARA EXTRAER LOS PROVEEDORES DEL JSON HATEOAS
   cargarProveedores(): void {
     this.proveedorService.getProveedores().subscribe({
       next: (data) => {
-        // Extrae la lista de proveedores desde _embedded.proveedorDTOList
         this.proveedores = data._embedded?.proveedorDTOList || [];
         console.log('Proveedores cargados:', this.proveedores);
       },
@@ -80,7 +98,7 @@ export class ProductosComponent implements OnInit {
 
   agregarProducto(): void {
     if (!this.nuevoProducto.nombre.trim()) {
-      alert(' El nombre del producto es obligatorio.');
+      alert('El nombre del producto es obligatorio.');
       return;
     }
 
@@ -120,7 +138,7 @@ export class ProductosComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error eliminando producto', err);
-        alert(' Error al eliminar producto.');
+        alert('Error al eliminar producto.');
       }
     });
   }
