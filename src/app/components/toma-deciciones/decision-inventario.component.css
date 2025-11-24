@@ -1,0 +1,26 @@
+/* decision-inventario.component.css */
+.container {
+  max-width: 1400px;
+}
+
+/* Animaciones suaves */
+.hover-lift {
+  transition: all 0.3s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+}
+
+/* Badges con gradientes */
+.badge-critical {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.badge-warning {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.badge-success {
+  background: linear-gradient(135deg, #10b981, #059669);
+}

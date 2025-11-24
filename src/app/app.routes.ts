@@ -15,6 +15,9 @@ import { SedeComponent } from './components/sede/sede.component';
 import { PrediccionComponent } from './components/prediccion/prediccion.component';
 import { HistorialVentasComponent } from './components/historial-ventas/historial.component';
 
+import { Component } from '@angular/core';
+import { DecisionInventarioComponent } from './components/toma-deciciones/decision-inventario.component';
+
 export const routes: Routes = [
   // Pantalla inicial
   { path: '', redirectTo: 'bienvenida', pathMatch: 'full' },
@@ -40,6 +43,7 @@ export const routes: Routes = [
       { path: 'ventas', component: VentasComponent },
       { path: 'sede', component: SedeComponent },
       { path: 'prediccion', component: PrediccionComponent },
+      { path: 'TomaDecsiciones' , component: DecisionInventarioComponent},
       { path: 'historial', component: HistorialVentasComponent } // ✅ minúscula
     ],
   },

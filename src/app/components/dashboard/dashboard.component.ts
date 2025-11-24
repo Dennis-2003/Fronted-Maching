@@ -35,6 +35,17 @@ export class DashboardComponent implements OnInit {
       path: '/dashboard/productos',
       color: 'blue'
     },
+
+    {
+      id: 'TomaDecsiciones',
+      icon: 'package',
+      label: 'TomaDecsiciones',
+      path: '/dashboard/TomaDecsiciones',
+      color: 'green'
+    },
+
+
+
     {
       id: 'alertas',
       icon: 'alert-triangle',
