@@ -1,53 +1,90 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-
-// Estructura interna (producto)
-export interface PrediccionProducto {
-  producto_id: number;
-  nombre_producto: string;
-  ventas_pasadas: number;
-  proyeccion_futura: number;
-  porcentaje_crecimiento: number;
-  ganancia_estimada: number;
-  nivel_confianza: string;
-  yhat_lower: number;
-  yhat_upper: number;
-}
-
-// Estructura de cada sede
-export interface PrediccionSede {
-  sede_id: number;
-  sede_nombre: string;
-  productos: PrediccionProducto[];
-}
-
-// Estructura total que devuelve el backend
-export interface PrediccionResponse {
-  fecha_prediccion: string;
-  sedes: PrediccionSede[];
-}
+import { ApiService } from './api.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PrediccionService {
 
-  private baseUrl = 'http://localhost:9090/api/ia';
+  constructor(private api: ApiService) {}
 
-  constructor(private http: HttpClient) {}
-
-  /**
-   * Obtiene predicciones por días para un producto
-   * BACKEND devuelve OBJETO, no lista
-   */
-  getPredicciones(dias: number, productoId: number): Observable<PrediccionResponse> {
-    return this.http.get<PrediccionResponse>(
-      `${this.baseUrl}/predicciones/${dias}?productoId=${productoId}`
-    );
+  // PREDICCIONES
+  getPrediccionesCompletas(dias: number = 30): Observable<any> {
+    return this.api.get('/predicciones/completas', { dias });
   }
 
-  testPredicciones(): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}/test`);
+  getPrediccionesPorDias(dias: number): Observable<any> {
+    return this.api.get(`/predicciones/${dias}`);
+  }
+
+  getPrediccionProducto(productoId: number, dias: number = 7): Observable<any> {
+    return this.api.get(`/predicciones/producto/${productoId}`, { dias });
+  }
+
+  getPrediccionesSede(sedeId: number, dias: number = 30): Observable<any> {
+    return this.api.get(`/predicciones/sede/${sedeId}`, { dias });
+  }
+
+  // CLASIFICACIÓN ABC
+  getClasificacionABCGlobal(): Observable<any> {
+    return this.api.get('/predicciones/clasificacion-abc/global');
+  }
+
+  getClasificacionABCSede(sedeId: number): Observable<any> {
+    return this.api.get(`/predicciones/clasificacion-abc/sede/${sedeId}`);
+  }
+
+  // PRODUCTOS CRÍTICOS
+  getProductosCriticos(sedeId: number): Observable<any> {
+    return this.api.get(`/predicciones/productos-criticos/sede/${sedeId}`);
+  }
+
+  // SISTEMA EXPERTO
+  getRecomendacionesSistemaExperto(): Observable<any> {
+    return this.api.get('/predicciones/sistema-experto/recomendaciones');
+  }
+
+  getEstadisticasSistemaExperto(): Observable<any> {
+    return this.api.get('/predicciones/sistema-experto/estadisticas');
+  }
+
+  testAlertasSistemaExperto(): Observable<any> {
+    return this.api.get('/predicciones/sistema-experto/test-alertas');
+  }
+
+  // MONITOREO
+  checkHealth(): Observable<any> {
+    return this.api.get('/predicciones/health');
+  }
+
+  getDebugInfo(): Observable<any> {
+    return this.api.get('/predicciones/debug');
+  }
+
+  testBackend(): Observable<any> {
+    return this.api.get('/predicciones/test');
+  }
+
+  // CACHE
+  limpiarCache(): Observable<any> {
+    return this.api.get('/predicciones/cache/limpiar');
+  }
+
+  getCacheStats(): Observable<any> {
+    return this.api.get('/predicciones/cache/estadisticas');
+  }
+
+  getConfiguracion(): Observable<any> {
+    return this.api.get('/predicciones/configuracion');
+  }
+
+  listarRutas(): Observable<any> {
+    return this.api.get('/predicciones/rutas');
+  }
+
+  pruebaProxy(endpoint: string, dias?: number): Observable<any> {
+    const params = dias ? { dias } : undefined;
+    return this.api.get(`/predicciones/proxy-test/${endpoint}`, params);
   }
 }

@@ -12,11 +12,10 @@ import { UsuariosComponent } from './components/usuarios/usuarios.component';
 import { BienvenidaComponent } from './pages/bienvenida/bienvenida.component';
 import { VentasComponent } from './components/ventas/ventas.component';
 import { SedeComponent } from './components/sede/sede.component';
-import { PrediccionComponent } from './components/prediccion/prediccion.component';
 import { HistorialVentasComponent } from './components/historial-ventas/historial.component';
-
-import { Component } from '@angular/core';
-import { DecisionInventarioComponent } from './components/toma-deciciones/decision-inventario.component';
+import { PrediccionDashboardComponent } from './components/predicciones/predicciones-dashboard/predicciones-dashboard.component';
+import { AbcClasificacionComponent } from './components/predicciones/abc-clasificacion/abc-clasificacion.component';
+import { PrediccionDetalleComponent } from './components/predicciones/predicciones-detalle/predicciones-detalle.component';
 
 export const routes: Routes = [
   // Pantalla inicial
@@ -42,9 +41,36 @@ export const routes: Routes = [
       { path: 'usuarios', component: UsuariosComponent },
       { path: 'ventas', component: VentasComponent },
       { path: 'sede', component: SedeComponent },
-      { path: 'prediccion', component: PrediccionComponent },
-      { path: 'TomaDecsiciones' , component: DecisionInventarioComponent},
-      { path: 'historial', component: HistorialVentasComponent } // ✅ minúscula
+      { path: 'historial', component: HistorialVentasComponent },
+
+      // Rutas de predicciones
+      {
+        path: 'predicciones',
+        component: PrediccionDashboardComponent,
+        data: { title: 'Dashboard de Predicciones' }
+      },
+      {
+        path: 'predicciones/abc',
+        component: AbcClasificacionComponent,
+        data: { title: 'Clasificación ABC' }
+      },
+      {
+        path: 'predicciones/producto/:productoId',
+        component: PrediccionDetalleComponent,
+        data: { title: 'Detalle de Producto' }
+      },
+      {
+        path: 'predicciones/sede/:sedeId',
+        component: PrediccionDetalleComponent,
+        data: { title: 'Predicciones por Sede' }
+      },
+
+      // ✅ SISTEMA EXPERTO DENTRO DEL DASHBOARD (igual que predicciones)
+      {
+        path: 'sistema-experto',
+        loadChildren: () => import('./model/sistema-experto.module')
+          .then(m => m.SistemaExpertoModule)
+      },
     ],
   },
 

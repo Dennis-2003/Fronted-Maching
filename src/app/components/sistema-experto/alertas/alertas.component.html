@@ -1,0 +1,330 @@
+<div class="p-4 sm:p-6">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="flex flex-col items-center justify-center py-12">
+    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
+    <p class="text-gray-600">Cargando alertas del sistema experto...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+    <div class="flex items-center">
+      <svg class="w-5 h-5 text-red-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+      </svg>
+      <div>
+        <p class="text-red-800 font-medium">{{ error }}</p>
+        <button
+          (click)="cargarAlertas()"
+          class="mt-2 px-3 py-1 bg-red-100 text-red-600 rounded text-sm hover:bg-red-200"
+        >
+          Reintentar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!loading && !error">
+    <!-- Header -->
+    <div class="mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Alertas Inteligentes</h1>
+          <p class="text-sm text-gray-600 mt-1">{{ getDescripcionSistema() }}</p>
+          <div class="flex items-center gap-2 mt-2">
+            <span class="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded">v{{ getVersionSistema() }}</span>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button
+            (click)="cargarAlertas()"
+            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium flex items-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            Actualizar
+          </button>
+
+          <button
+            (click)="marcarTodasComoLeidas()"
+            *ngIf="alertasNoLeidas > 0"
+            class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium"
+          >
+            Marcar todas como leídas ({{ alertasNoLeidas }})
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <!-- Total Alertas -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-500">Alertas Totales</p>
+              <p class="text-2xl font-bold text-gray-700 mt-1">{{ getTotalAlertas() }}</p>
+            </div>
+            <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+              <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alertas Altas -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-500">Alertas Altas/Críticas</p>
+              <p class="text-2xl font-bold text-red-600 mt-1">{{ alertasAltas }}</p>
+            </div>
+            <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+              <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.464 0L4.276 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alertas Medias -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-500">Alertas Medias</p>
+              <p class="text-2xl font-bold text-yellow-600 mt-1">{{ alertasMedias }}</p>
+            </div>
+            <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
+              <svg class="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.464 0L4.276 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alertas No Leídas -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-500">No Leídas</p>
+              <p class="text-2xl font-bold text-blue-600 mt-1">{{ alertasNoLeidas }}</p>
+            </div>
+            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+              <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="flex flex-wrap gap-2 mb-4">
+      <button
+        (click)="cambiarFiltro('todas')"
+        [class.bg-blue-600]="filtroActivo === 'todas'"
+        [class.text-white]="filtroActivo === 'todas'"
+        [class.bg-gray-100]="filtroActivo !== 'todas'"
+        [class.text-gray-700]="filtroActivo !== 'todas'"
+        class="px-4 py-2 rounded-lg transition-colors text-sm font-medium"
+      >
+        Todas ({{ getTotalAlertas() }})
+      </button>
+      <button
+        (click)="cambiarFiltro('altas')"
+        [class.bg-red-600]="filtroActivo === 'altas'"
+        [class.text-white]="filtroActivo === 'altas'"
+        [class.bg-red-100]="filtroActivo !== 'altas'"
+        [class.text-red-700]="filtroActivo !== 'altas'"
+        class="px-4 py-2 rounded-lg transition-colors text-sm font-medium"
+      >
+        Altas ({{ alertasAltas }})
+      </button>
+      <button
+        (click)="cambiarFiltro('medias')"
+        [class.bg-yellow-600]="filtroActivo === 'medias'"
+        [class.text-white]="filtroActivo === 'medias'"
+        [class.bg-yellow-100]="filtroActivo !== 'medias'"
+        [class.text-yellow-700]="filtroActivo !== 'medias'"
+        class="px-4 py-2 rounded-lg transition-colors text-sm font-medium"
+      >
+        Medias ({{ alertasMedias }})
+      </button>
+      <button
+        (click)="cambiarFiltro('bajas')"
+        [class.bg-blue-600]="filtroActivo === 'bajas'"
+        [class.text-white]="filtroActivo === 'bajas'"
+        [class.bg-blue-100]="filtroActivo !== 'bajas'"
+        [class.text-blue-700]="filtroActivo !== 'bajas'"
+        class="px-4 py-2 rounded-lg transition-colors text-sm font-medium"
+      >
+        Bajas ({{ alertasBajas }})
+      </button>
+    </div>
+
+    <!-- Lista de Alertas -->
+    <div class="space-y-3">
+      <!-- Si no hay alertas -->
+      <div *ngIf="alertasFiltradas.length === 0" class="bg-white rounded-xl p-8 text-center border border-gray-200">
+        <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <h3 class="text-lg font-medium text-gray-700 mb-2">No hay alertas</h3>
+        <p class="text-gray-500">No se encontraron alertas con el filtro seleccionado.</p>
+        <button
+          (click)="cambiarFiltro('todas')"
+          class="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
+        >
+          Mostrar todas las alertas
+        </button>
+      </div>
+
+      <!-- Alertas en Desktop -->
+      <div *ngFor="let alerta of alertasFiltradas"
+           [class.bg-blue-50]="!alerta.leida"
+           [class.bg-white]="alerta.leida"
+           class="hidden md:block rounded-lg border border-gray-200 p-4 transition-all duration-200 hover:shadow-md">
+
+        <div class="flex items-start justify-between">
+          <!-- Severidad y tipo -->
+          <div class="flex items-start gap-3">
+            <div [ngClass]="getColorSeveridad(alerta.severidad)"
+                 class="px-3 py-1.5 rounded-lg flex items-center gap-2">
+              <span class="font-medium">{{ getIconoSeveridad(alerta.severidad) }} {{ alerta.severidad }}</span>
+              <span class="text-xs">•</span>
+              <span class="text-xs font-medium">{{ formatearTipo(alerta.tipo) }}</span>
+            </div>
+
+            <!-- No leída badge -->
+            <span *ngIf="!alerta.leida"
+                  class="px-2 py-1 bg-blue-100 text-blue-600 text-xs font-medium rounded">
+              NUEVA
+            </span>
+          </div>
+
+          <!-- Acciones -->
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-gray-500">{{ formatearFecha(alerta.fecha_generacion) }}</span>
+            <button
+              (click)="marcarComoLeida(alerta)"
+              *ngIf="!alerta.leida"
+              class="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100"
+              title="Marcar como leída"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mensaje principal -->
+        <div class="mt-3">
+          <h4 class="font-medium text-gray-900 text-lg">{{ alerta.mensaje }}</h4>
+          <p class="text-sm text-gray-700 mt-1">Producto: <span class="font-medium">{{ alerta.producto }}</span></p>
+          <p class="text-sm text-gray-700">Sede: <span class="font-medium">{{ alerta.sede }}</span></p>
+        </div>
+
+        <!-- Información adicional -->
+        <div class="mt-3 grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+          <div>
+            <p class="text-gray-500 text-xs">Stock Actual</p>
+            <p class="font-medium">{{ alerta.stock_actual }} unidades</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs">Stock Mínimo</p>
+            <p class="font-medium">{{ alerta.stock_minimo }} unidades</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs">Acción Recomendada</p>
+            <p class="font-medium text-blue-600">{{ alerta.accion }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs">Categoría Demanda</p>
+            <p class="font-medium">{{ alerta.categoria_demanda?.replace('_', ' ') || 'N/A' }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alertas en Móvil -->
+      <div *ngFor="let alerta of alertasFiltradas"
+           [class.bg-blue-50]="!alerta.leida"
+           [class.bg-white]="alerta.leida"
+           class="md:hidden rounded-lg border border-gray-200 p-4">
+
+        <div class="flex justify-between items-start mb-3">
+          <div>
+            <div [ngClass]="getColorSeveridad(alerta.severidad)"
+                 class="px-2 py-1 rounded text-xs font-medium inline-flex items-center gap-1">
+              {{ getIconoSeveridad(alerta.severidad) }} {{ alerta.severidad }}
+            </div>
+            <span *ngIf="!alerta.leida"
+                  class="ml-2 px-1.5 py-0.5 bg-blue-100 text-blue-600 text-xs font-medium rounded">
+              NUEVA
+            </span>
+          </div>
+
+          <button
+            (click)="marcarComoLeida(alerta)"
+            *ngIf="!alerta.leida"
+            class="p-1 text-gray-400 hover:text-gray-600"
+            title="Marcar como leída"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="mb-3">
+          <h4 class="font-medium text-gray-900">{{ alerta.mensaje }}</h4>
+          <p class="text-xs text-gray-600 mt-1">{{ formatearTipo(alerta.tipo) }}</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-sm">
+          <div>
+            <p class="text-gray-500 text-xs">Producto</p>
+            <p class="font-medium truncate">{{ alerta.producto }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs">Sede</p>
+            <p class="font-medium">{{ alerta.sede }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs">Stock</p>
+            <p class="font-medium">{{ alerta.stock_actual }}/{{ alerta.stock_minimo }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs">Acción</p>
+            <p class="font-medium text-blue-600">{{ alerta.accion }}</p>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-3 border-t border-gray-100">
+          <p class="text-xs text-gray-500">{{ formatearFecha(alerta.fecha_generacion) }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botón de test (solo para desarrollo) -->
+    <div class="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-700">Pruebas del sistema</p>
+          <p class="text-xs text-gray-500">Ejecutar prueba de alertas (solo desarrollo)</p>
+        </div>
+        <button
+          (click)="testAlertas()"
+          [disabled]="loading"
+          class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm font-medium disabled:opacity-50"
+        >
+          Ejecutar Test
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

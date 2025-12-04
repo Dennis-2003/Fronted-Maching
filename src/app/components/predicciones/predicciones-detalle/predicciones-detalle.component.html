@@ -1,0 +1,417 @@
+<div class="prediccion-detalle">
+
+  <!-- Header -->
+  <div class="detalle-header">
+    <a routerLink="/predicciones/dashboard" class="btn-back">
+      <i class="fas fa-arrow-left"></i> Volver al Dashboard
+    </a>
+
+    <div class="header-title">
+      <h1 *ngIf="tipo === 'producto'">
+        <i class="fas fa-box"></i> Predicción del Producto
+      </h1>
+      <h1 *ngIf="tipo === 'sede'">
+        <i class="fas fa-store"></i> Predicciones de la Sede
+      </h1>
+
+      <div class="header-subtitle">
+        <span *ngIf="tipo === 'producto' && producto" class="producto-nombre">
+          {{productoSafe.nombre_producto}}
+        </span>
+        <span *ngIf="tipo === 'sede' && sedeInfo" class="sede-nombre">
+          {{sedeInfoSafe.sede_nombre}}
+        </span>
+        <span class="detalle-id">ID: {{id}}</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button (click)="recargar()" class="btn-refresh">
+        <i class="fas fa-sync-alt"></i> Actualizar
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Cargando detalles...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="error">
+    <i class="fas fa-exclamation-triangle"></i>
+    <p>{{error}}</p>
+    <button (click)="recargar()">Reintentar</button>
+  </div>
+
+  <!-- Contenido del Producto -->
+  <div *ngIf="!loading && !error && tipo === 'producto'" class="producto-detalle">
+
+    <!-- Información Principal -->
+    <div class="info-principal">
+      <div class="info-card">
+        <div class="info-icon">
+          <i class="fas fa-chart-line"></i>
+        </div>
+        <div class="info-content">
+          <h3>Predicción Total</h3>
+          <p class="info-value">{{producto?.proyeccion_total || 0}} unidades</p>
+          <p class="info-sub">Ventas pasadas: {{producto?.ventas_pasadas || 0}} unidades</p>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-icon" [ngClass]="getClaseConfianza(producto?.nivel_confianza)">
+          <i class="fas fa-medal"></i>
+        </div>
+        <div class="info-content">
+          <h3>Nivel de Confianza</h3>
+          <p class="info-value">{{producto?.nivel_confianza || 'MEDIO'}}</p>
+          <p class="info-sub">Score: {{datosProducto?.score_confianza || 0}}/100</p>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-icon">
+          <i class="fas fa-coins"></i>
+        </div>
+        <div class="info-content">
+          <h3>Ganancia Estimada</h3>
+          <p class="info-value">S/ {{producto?.ganancia_estimada || 0 | number:'1.0-0'}}</p>
+          <p class="info-sub">Crecimiento: {{producto?.porcentaje_crecimiento || 0}}%</p>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-icon">
+          <i class="fas fa-tachometer-alt"></i>
+        </div>
+        <div class="info-content">
+          <h3>Rotación Diaria</h3>
+          <p class="info-value">{{datosProducto?.rotacion_diaria || 0 | number:'1.1-1'}}</p>
+          <p class="info-sub">Rango: {{datosProducto?.prediccion_minima || 0}} - {{datosProducto?.prediccion_maxima || 0}}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detalles del Producto -->
+    <div class="detalles-seccion">
+      <h2><i class="fas fa-info-circle"></i> Información del Producto</h2>
+
+      <div class="detalles-grid">
+        <div class="detalle-item">
+          <span class="detalle-label">ID Producto:</span>
+          <span class="detalle-value">{{producto?.producto_id || 'N/A'}}</span>
+        </div>
+        <div class="detalle-item">
+          <span class="detalle-label">Nombre:</span>
+          <span class="detalle-value">{{producto?.nombre_producto || 'N/A'}}</span>
+        </div>
+        <div class="detalle-item">
+          <span class="detalle-label">Ventas Pasadas:</span>
+          <span class="detalle-value">{{producto?.ventas_pasadas || 0}} unidades</span>
+        </div>
+        <div class="detalle-item">
+          <span class="detalle-label">Proyección Total:</span>
+          <span class="detalle-value">{{producto?.proyeccion_total || 0}} unidades</span>
+        </div>
+        <div class="detalle-item">
+          <span class="detalle-label">Crecimiento:</span>
+          <span class="detalle-value" [class.positivo]="(producto?.porcentaje_crecimiento || 0) > 0">
+            {{producto?.porcentaje_crecimiento || 0}}%
+          </span>
+        </div>
+        <div class="detalle-item">
+          <span class="detalle-label">Ganancia Estimada:</span>
+          <span class="detalle-value">S/ {{producto?.ganancia_estimada || 0 | number:'1.0-0'}}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Métricas del Modelo -->
+    <div *ngIf="metricasModelo" class="metricas-seccion">
+      <h2><i class="fas fa-cogs"></i> Métricas del Modelo Predictivo</h2>
+
+      <div class="metricas-grid">
+        <div class="metrica-card">
+          <h3>Tipo de Modelo</h3>
+          <p class="metrica-valor">{{metricasModeloSafe.tipo_modelo || 'N/A'}}</p>
+        </div>
+
+        <div class="metrica-card">
+          <h3>Precisión (R²)</h3>
+          <p class="metrica-valor">{{metricasModeloSafe.r2_score | number:'1.3-3'}}</p>
+          <div class="metrica-bar">
+            <div class="bar-fill" [style.width.%]="metricasModeloSafe.r2_score * 100"></div>
+          </div>
+        </div>
+
+        <div class="metrica-card">
+          <h3>Error Absoluto (MAE)</h3>
+          <p class="metrica-valor">{{metricasModeloSafe.mae | number:'1.2-2'}}</p>
+        </div>
+
+        <div class="metrica-card">
+          <h3>Error Porcentual (MAPE)</h3>
+          <p class="metrica-valor">{{metricasModeloSafe.mape | number:'1.1-1'}}%</p>
+        </div>
+
+        <div class="metrica-card">
+          <h3>Riesgo Overfitting</h3>
+          <p class="metrica-valor" [class]="getClaseRiesgo(metricasModeloSafe.overfitting_risk)">
+            {{metricasModeloSafe.overfitting_risk}}
+          </p>
+        </div>
+
+        <div class="metrica-card">
+          <h3>Estabilidad CV</h3>
+          <p class="metrica-valor">{{metricasModeloSafe.estabilidad_cv || 'N/A'}}</p>
+        </div>
+      </div>
+
+      <div class="muestras-info">
+        <div class="muestra-item">
+          <span>Muestras Entrenamiento:</span>
+          <strong>{{metricasModeloSafe.muestras_entrenamiento}}</strong>
+        </div>
+        <div class="muestra-item">
+          <span>Muestras Prueba:</span>
+          <strong>{{metricasModeloSafe.muestras_prueba}}</strong>
+        </div>
+        <div class="muestra-item">
+          <span>Porcentaje Entrenamiento:</span>
+          <strong>{{metricasModeloSafe.porcentaje_entrenamiento}}%</strong>
+        </div>
+        <div class="muestra-item">
+          <span>Porcentaje Prueba:</span>
+          <strong>{{metricasModeloSafe.porcentaje_prueba}}%</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Proyección Diaria -->
+    <div *ngIf="prediccionesDias.length > 0" class="proyeccion-seccion">
+      <h2><i class="fas fa-calendar-alt"></i> Proyección Diaria</h2>
+
+      <div class="proyeccion-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Predicción</th>
+              <th>Tendencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let dia of prediccionesDias">
+              <td>{{dia.dia || 'N/A'}}</td>
+              <td>{{dia.prediccion}} unidades</td>
+              <td>
+                <span class="tendencia" [class]="getTendencia(dia)">
+                  <i [class]="getIconoTendencia(dia)"></i>
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Productos Top -->
+    <div *ngIf="productosTop.length > 0" class="productos-top-seccion">
+      <h2><i class="fas fa-trophy"></i> Productos Top</h2>
+
+      <div class="productos-top-grid">
+        <div *ngFor="let producto of productosTop" class="producto-top-card">
+          <div class="producto-top-info">
+            <span class="producto-nombre">{{producto.nombre_producto}}</span>
+            <span class="producto-ganancia">S/ {{producto.ganancia_estimada | number:'1.0-0'}}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Productos con Riesgo -->
+    <div *ngIf="productosRiesgo.length > 0" class="productos-riesgo-seccion">
+      <h2><i class="fas fa-exclamation-triangle"></i> Productos con Riesgo</h2>
+
+      <div class="productos-riesgo-grid">
+        <div *ngFor="let producto of productosRiesgo" class="producto-riesgo-card">
+          <div class="producto-riesgo-info">
+            <span class="producto-nombre">{{producto.nombre_producto}}</span>
+            <span class="producto-ganancia">S/ {{producto.ganancia_estimada | number:'1.0-0'}}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recomendaciones -->
+    <div *ngIf="recomendaciones.length > 0" class="recomendaciones-seccion">
+      <h2><i class="fas fa-lightbulb"></i> Recomendaciones</h2>
+
+      <div class="recomendaciones-grid">
+        <div *ngFor="let recomendacion of recomendaciones" class="recomendacion-card">
+          <div class="recomendacion-header">
+            <h4>{{recomendacion.nombre_producto}}</h4>
+            <span class="categoria-badge">{{recomendacion.categoria_demanda}}</span>
+          </div>
+          <div class="recomendacion-body">
+            <div class="recomendacion-info">
+              <span>Stock actual: {{recomendacion.stock_actual || 'N/A'}}</span>
+              <span>Pedido recomendado: {{recomendacion.pedido_recomendado || 'N/A'}}</span>
+            </div>
+            <div class="recomendacion-prioridad">
+              Prioridad: {{recomendacion.prioridad || 0}}/10
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Contenido de la Sede -->
+  <div *ngIf="!loading && !error && tipo === 'sede'" class="sede-detalle">
+
+    <!-- Información de la Sede -->
+    <div class="sede-info">
+      <div class="sede-header-card">
+        <div class="sede-icon">
+          <i class="fas fa-store"></i>
+        </div>
+        <div class="sede-info-content">
+          <h2>{{sedeInfo?.sede_nombre || 'Sede ' + id}}</h2>
+          <p class="sede-id">ID: {{sedeInfo?.sede_id || id}}</p>
+        </div>
+        <div class="sede-stats">
+          <div class="sede-stat">
+            <span class="stat-label">Ganancia Total:</span>
+            <span class="stat-value">S/ {{sedeInfo?.ganancia_total || 0 | number:'1.0-0'}}</span>
+          </div>
+          <div class="sede-stat">
+            <span class="stat-label">Total Productos:</span>
+            <span class="stat-value">{{sedeInfo?.productos?.length || 0}}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clasificación ABC de la Sede -->
+    <div *ngIf="sedeInfo?.clasificacion_abc" class="abc-seccion">
+      <h2><i class="fas fa-star"></i> Clasificación ABC de la Sede</h2>
+
+      <div class="abc-cards">
+        <div class="abc-card a">
+          <div class="abc-header">
+            <h3>Categoría A</h3>
+            <span class="abc-count">{{sedeInfo?.clasificacion_abc?.A?.length || 0}} productos</span>
+          </div>
+          <div class="abc-productos">
+            <div *ngFor="let producto of (sedeInfo?.clasificacion_abc?.A || []) | slice:0:5" class="abc-producto">
+              <span class="producto-nombre">{{producto.nombre_producto}}</span>
+              <span class="producto-ganancia">S/ {{producto.ganancia_estimada | number:'1.0-0'}}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="abc-card b">
+          <div class="abc-header">
+            <h3>Categoría B</h3>
+            <span class="abc-count">{{sedeInfo?.clasificacion_abc?.B?.length || 0}} productos</span>
+          </div>
+          <div class="abc-productos">
+            <div *ngFor="let producto of (sedeInfo?.clasificacion_abc?.B || []) | slice:0:5" class="abc-producto">
+              <span class="producto-nombre">{{producto.nombre_producto}}</span>
+              <span class="producto-ganancia">S/ {{producto.ganancia_estimada | number:'1.0-0'}}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="abc-card c">
+          <div class="abc-header">
+            <h3>Categoría C</h3>
+            <span class="abc-count">{{sedeInfo?.clasificacion_abc?.C?.length || 0}} productos</span>
+          </div>
+          <div class="abc-productos">
+            <div *ngFor="let producto of (sedeInfo?.clasificacion_abc?.C || []) | slice:0:5" class="abc-producto">
+              <span class="producto-nombre">{{producto.nombre_producto}}</span>
+              <span class="producto-ganancia">S/ {{producto.ganancia_estimada | number:'1.0-0'}}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Productos de la Sede -->
+    <div *ngIf="sedeInfo && sedeInfo.productos && sedeInfo.productos.length > 0" class="productos-seccion">
+      <h2><i class="fas fa-boxes"></i> Productos de la Sede</h2>
+
+      <div class="productos-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Ventas Pasadas</th>
+              <th>Proyección</th>
+              <th>Crecimiento</th>
+              <th>Ganancia</th>
+              <th>Confianza</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let producto of sedeInfo?.productos | slice:0:10">
+              <td>
+                <div class="producto-cell">
+                  <strong>{{producto?.nombre_producto}}</strong>
+                  <small>#{{producto?.producto_id}}</small>
+                </div>
+              </td>
+              <td>{{producto?.ventas_pasadas || 0}} und</td>
+              <td>{{producto?.proyeccion_total || 0}} und</td>
+              <td>
+                <span class="crecimiento" [class.positivo]="(producto?.porcentaje_crecimiento || 0) > 0">
+                  {{producto?.porcentaje_crecimiento || 0}}%
+                </span>
+              </td>
+              <td class="ganancia">S/ {{producto?.ganancia_estimada || 0 | number:'1.0-0'}}</td>
+              <td>
+                <span class="confianza" [class]="(producto?.nivel_confianza || '').toLowerCase()">
+                  {{producto?.nivel_confianza || 'MEDIO'}}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+     <div *ngIf="sedeInfo && sedeInfo.productos && sedeInfo.productos.length > 10" class="ver-todos">
+  <p>Mostrando 10 de {{sedeInfoSafe.productos.length}} productos</p>
+</div>
+
+    <!-- Recomendaciones para la Sede -->
+    <div *ngIf="recomendacionesSede.length > 0" class="recomendaciones-seccion">
+      <h2><i class="fas fa-lightbulb"></i> Recomendaciones para la Sede</h2>
+
+      <div class="recomendaciones-grid">
+        <div *ngFor="let recomendacion of recomendacionesSede | slice:0:6" class="recomendacion-card">
+          <div class="recomendacion-header">
+            <h4>{{recomendacion.nombre_producto}}</h4>
+            <span class="categoria-badge">{{recomendacion.categoria_demanda}}</span>
+          </div>
+          <div class="recomendacion-body">
+            <div class="recomendacion-info">
+              <span>Stock actual: {{recomendacion.stock_actual || 'N/A'}}</span>
+              <span>Pedido recomendado: {{recomendacion.pedido_recomendado || 'N/A'}}</span>
+            </div>
+            <div class="recomendacion-prioridad">
+              Prioridad: {{recomendacion.prioridad || 0}}/10
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

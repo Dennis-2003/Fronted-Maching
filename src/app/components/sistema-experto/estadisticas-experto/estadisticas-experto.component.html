@@ -1,0 +1,209 @@
+<div class="estadisticas-experto">
+  <div class="header">
+    <h1><i class="fas fa-chart-pie"></i> Estadísticas del Sistema Experto</h1>
+    <button (click)="cargarEstadisticas()" class="btn-refresh">
+      <i class="fas fa-sync-alt"></i> Actualizar
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Cargando estadísticas...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="error">
+    <i class="fas fa-exclamation-triangle"></i>
+    <p>{{error}}</p>
+    <button (click)="cargarEstadisticas()">Reintentar</button>
+  </div>
+
+  <!-- Contenido -->
+  <div *ngIf="!loading && !error" class="content">
+
+    <!-- Información del Sistema -->
+    <div class="sistema-info">
+      <div class="info-card">
+        <div class="info-icon">
+          <i class="fas fa-robot"></i>
+        </div>
+        <div class="info-content">
+          <h3>Sistema Experto</h3>
+          <p class="info-version">Versión: {{getVersion()}}</p>
+          <p class="info-update">Actualizado: {{getFechaActualizacion() | date:'medium'}}</p>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-icon">
+          <i class="fas fa-bell"></i>
+        </div>
+        <div class="info-content">
+          <h3>Alertas Generadas</h3>
+          <p class="info-count">{{getTotalAlertasGeneradas()}}</p>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-icon">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="info-content">
+          <h3>Tasa de Éxito</h3>
+          <p class="info-percentage">{{getPorcentajeExito()}}%</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reglas de Abastecimiento -->
+    <div class="reglas-section">
+      <h2><i class="fas fa-cogs"></i> Reglas de Abastecimiento</h2>
+
+      <div class="reglas-grid">
+        <div *ngFor="let regla of reglas" class="regla-card">
+          <div class="regla-header">
+            <h3>{{regla.nombre}}</h3>
+            <span class="regla-tag" [class]="getClaseRegla(regla.nombre)">
+              {{regla.nombre.split(' ')[0]}}
+            </span>
+          </div>
+
+          <div class="regla-body">
+            <div class="regla-param">
+              <span>Ventas mínimas:</span>
+              <strong>{{regla.config?.min_ventas || 'N/A'}} und/día</strong>
+            </div>
+            <div class="regla-param">
+              <span>Días de stock:</span>
+              <strong>{{regla.config?.dias_stock || 'N/A'}} días</strong>
+            </div>
+            <div class="regla-param">
+              <span>Factor seguridad:</span>
+              <strong>{{regla.config?.factor_seguridad || 'N/A'}}x</strong>
+            </div>
+          </div>
+
+          <div class="regla-footer">
+            <div class="recomendacion">
+              <i class="fas fa-lightbulb"></i>
+              <span>{{getRecomendacionRegla(regla.nombre)}}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Umbrales de Alertas -->
+    <div class="umbrales-section">
+      <h2><i class="fas fa-exclamation-triangle"></i> Umbrales de Alertas</h2>
+
+      <div class="umbrales-grid">
+        <div class="umbral-card" *ngIf="getUmbrales().vencimiento_proximo">
+          <div class="umbral-icon vencimiento">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div class="umbral-content">
+            <h3>Vencimiento Próximo</h3>
+            <p class="umbral-value">{{getUmbrales().vencimiento_proximo}} días</p>
+            <p class="umbral-desc">Alertar antes del vencimiento</p>
+          </div>
+        </div>
+
+        <div class="umbral-card" *ngIf="getUmbrales().stock_minimo">
+          <div class="umbral-icon stock">
+            <i class="fas fa-box"></i>
+          </div>
+          <div class="umbral-content">
+            <h3>Stock Mínimo</h3>
+            <p class="umbral-value">{{getUmbrales().stock_minimo}} unidades</p>
+            <p class="umbral-desc">Nivel crítico de inventario</p>
+          </div>
+        </div>
+
+        <div class="umbral-card" *ngIf="getUmbrales().rotacion_baja">
+          <div class="umbral-icon rotacion">
+            <i class="fas fa-exchange-alt"></i>
+          </div>
+          <div class="umbral-content">
+            <h3>Rotación Baja</h3>
+            <p class="umbral-value">{{getUmbrales().rotacion_baja}}</p>
+            <p class="umbral-desc">Índice mínimo de rotación</p>
+          </div>
+        </div>
+
+        <div class="umbral-card" *ngIf="getUmbrales().sobrestock">
+          <div class="umbral-icon sobrestock">
+            <i class="fas fa-warehouse"></i>
+          </div>
+          <div class="umbral-content">
+            <h3>Sobrestock</h3>
+            <p class="umbral-value">{{getUmbrales().sobrestock}} unidades</p>
+            <p class="umbral-desc">Límite máximo de inventario</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Métricas de Rendimiento -->
+    <div class="rendimiento-section">
+      <h2><i class="fas fa-tachometer-alt"></i> Métricas de Rendimiento</h2>
+
+      <div class="metricas-grid">
+        <div class="metrica-card">
+          <div class="metrica-header">
+            <h3>Tiempo Respuesta</h3>
+            <span class="metrica-badge good">Óptimo</span>
+          </div>
+          <div class="metrica-body">
+            <p class="metrica-valor">< 500ms</p>
+            <div class="metrica-bar">
+              <div class="bar-fill" style="width: 90%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrica-card">
+          <div class="metrica-header">
+            <h3>Precisión Predicciones</h3>
+            <span class="metrica-badge good">Alta</span>
+          </div>
+          <div class="metrica-body">
+            <p class="metrica-valor">85.5%</p>
+            <div class="metrica-bar">
+              <div class="bar-fill" style="width: 85.5%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrica-card">
+          <div class="metrica-header">
+            <h3>Alertas Precisas</h3>
+            <span class="metrica-badge medium">Media</span>
+          </div>
+          <div class="metrica-body">
+            <p class="metrica-valor">78.2%</p>
+            <div class="metrica-bar">
+              <div class="bar-fill" style="width: 78.2%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrica-card">
+          <div class="metrica-header">
+            <h3>Tasa Acierto</h3>
+            <span class="metrica-badge good">Alta</span>
+          </div>
+          <div class="metrica-body">
+            <p class="metrica-valor">92.1%</p>
+            <div class="metrica-bar">
+              <div class="bar-fill" style="width: 92.1%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

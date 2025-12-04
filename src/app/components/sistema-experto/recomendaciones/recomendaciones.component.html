@@ -1,0 +1,304 @@
+<div class="p-4 sm:p-6">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="flex flex-col items-center justify-center py-12">
+    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
+    <p class="text-gray-600">Cargando recomendaciones del sistema experto...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+    <div class="flex items-center">
+      <svg class="w-5 h-5 text-red-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+      </svg>
+      <div>
+        <p class="text-red-800 font-medium">{{ error }}</p>
+        <button
+          (click)="cargarRecomendaciones()"
+          class="mt-2 px-3 py-1 bg-red-100 text-red-600 rounded text-sm hover:bg-red-200"
+        >
+          Reintentar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!loading && !error && data">
+    <!-- Header -->
+    <div class="mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-gray-900">Sistema Experto - Recomendaciones</h1>
+          <p class="text-sm text-gray-600 mt-1">{{ getDescripcionSistema() }}</p>
+          <div class="flex items-center gap-2 mt-2">
+            <span class="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded">v{{ getVersionSistema() }}</span>
+            <span class="text-xs text-gray-400">•</span>
+            <span class="text-xs text-gray-500">Actualizado: {{ getFechaActualizacion() }}</span>
+          </div>
+        </div>
+
+        <button
+          (click)="cargarRecomendaciones()"
+          class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium flex items-center gap-2"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+          </svg>
+          Actualizar
+        </button>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <!-- Total Recommendations -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-500">Recomendaciones totales</p>
+              <p class="text-2xl font-bold text-blue-600 mt-1">{{ getTotalRecomendaciones() }}</p>
+            </div>
+            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+              <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alertas Medias -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-500">Alertas Medias</p>
+              <p class="text-2xl font-bold text-yellow-600 mt-1">{{ alertasMedias }}</p>
+            </div>
+            <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
+              <svg class="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.464 0L4.276 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alertas Totales -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-500">Alertas Totales</p>
+              <p class="text-2xl font-bold text-gray-700 mt-1">{{ alertasTotales }}</p>
+            </div>
+            <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+              <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alertas Altas -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-500">Alertas Altas/Críticas</p>
+              <p class="text-2xl font-bold text-red-600 mt-1">{{ alertasAltas }}</p>
+            </div>
+            <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+              <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.464 0L4.276 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtro de sede -->
+    <div class="bg-gray-50 rounded-lg p-4 mb-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-medium text-gray-700">Filtro actual</h3>
+          <p class="text-sm text-gray-600">{{ sede_filtrada }}</p>
+        </div>
+        <div class="text-sm text-gray-600">
+          Mostrando {{ recomendaciones.length }} de {{ getTotalRecomendaciones() }} recomendaciones
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla de Recomendaciones (Desktop) -->
+    <div class="hidden md:block bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-6">
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Producto</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sede</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock Actual / Mínimo</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Demanda</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Alertas</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Recomendación</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            <tr *ngFor="let rec of recomendaciones" class="hover:bg-gray-50">
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="flex items-center">
+                  <div class="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-lg bg-blue-50">
+                    <span class="text-blue-600 font-medium text-sm">P{{ rec.producto_id }}</span>
+                  </div>
+                  <div class="ml-4">
+                    <div class="text-sm font-medium text-gray-900">{{ rec.nombre_producto }}</div>
+                    <div [ngClass]="getColorCategoriaDemanda(rec.categoria_demanda)"
+                         class="inline-block px-2 py-0.5 text-xs font-medium rounded mt-1">
+                      {{ rec.categoria_demanda?.replace('_', ' ') }}
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-sm text-gray-900">{{ rec.sede_nombre }}</div>
+                <div class="text-xs text-gray-500">ID: {{ rec.sede_id }}</div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="flex items-center">
+                  <div class="mr-3">
+                    <div class="text-sm font-medium text-gray-900">{{ rec.stock_actual }} / {{ rec.stock_minimo }}</div>
+                    <div class="text-xs text-gray-500">{{ rec.dias_cobertura_actual | number:'1.1-1' }} días de cobertura</div>
+                  </div>
+                  <div [ngClass]="getColorStock(rec.stock_actual, rec.stock_minimo)"
+                       class="px-2 py-1 rounded text-xs font-medium">
+                    {{ getTextoStock(rec.stock_actual, rec.stock_minimo) }}
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-sm font-medium text-gray-900">{{ rec.demanda_promedio_real | number:'1.1-1' }} uds/día</div>
+                <div class="text-xs text-gray-500">{{ rec.ventas_reales_30d }} en 30 días</div>
+                <div class="text-xs text-blue-600 mt-1">{{ rec.justificacion }}</div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="space-y-1">
+                  <div *ngFor="let alerta of rec.alertas" class="flex items-center">
+                    <span [ngClass]="getColorSeveridad(alerta.severidad)"
+                          class="px-2 py-1 text-xs font-medium rounded inline-flex items-center">
+                      {{ getIconoSeveridad(alerta.severidad) }} {{ alerta.severidad }}
+                    </span>
+                    <span class="ml-2 text-xs text-gray-600 truncate max-w-[150px]" title="{{ alerta.mensaje }}">
+                      {{ alerta.tipo?.replace('_', ' ') }}: {{ alerta.mensaje }}
+                    </span>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-lg font-bold text-blue-600">{{ rec.pedido_recomendado }} unidades</div>
+                <div class="text-sm text-gray-700">{{ rec.alertas[0]?.accion || 'Reabastecer' }}</div>
+                <div class="text-sm font-medium mt-1">Costo: S/ {{ rec.costo_pedido_estimado | number:'1.2-2' }}</div>
+                <div class="text-xs text-gray-500 mt-1">Prioridad: {{ rec.prioridad }}</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Si no hay recomendaciones -->
+      <div *ngIf="recomendaciones.length === 0" class="py-12 text-center">
+        <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <p class="text-gray-500 text-lg">No hay recomendaciones disponibles</p>
+        <p class="text-gray-400 text-sm mt-2">El sistema experto aún no ha generado recomendaciones</p>
+      </div>
+    </div>
+
+    <!-- Cards para Móvil -->
+    <div class="md:hidden space-y-4">
+      <div *ngFor="let rec of recomendaciones" class="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
+        <!-- Header -->
+        <div class="flex justify-between items-start mb-3">
+          <div>
+            <h3 class="font-medium text-gray-900">{{ rec.nombre_producto }}</h3>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="text-xs text-gray-500">{{ rec.sede_nombre }}</span>
+              <span class="text-xs px-2 py-0.5 bg-blue-50 text-blue-600 rounded">P{{ rec.producto_id }}</span>
+            </div>
+          </div>
+          <span [ngClass]="getColorCategoriaDemanda(rec.categoria_demanda)"
+                class="px-2 py-1 text-xs font-medium rounded">
+            {{ rec.categoria_demanda?.replace('_', ' ') }}
+          </span>
+        </div>
+
+        <!-- Información principal -->
+        <div class="grid grid-cols-2 gap-3 text-sm mb-3">
+          <div>
+            <p class="text-gray-500 text-xs">Stock</p>
+            <div class="flex items-center gap-2">
+              <p class="font-medium">{{ rec.stock_actual }} / {{ rec.stock_minimo }}</p>
+              <span [ngClass]="getColorStock(rec.stock_actual, rec.stock_minimo)"
+                    class="px-1.5 py-0.5 text-xs rounded">
+                {{ getTextoStock(rec.stock_actual, rec.stock_minimo) }}
+              </span>
+            </div>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs">Demanda</p>
+            <p class="font-medium">{{ rec.demanda_promedio_real | number:'1.1-1' }}/día</p>
+            <p class="text-xs text-gray-500">{{ rec.ventas_reales_30d }} últimos 30d</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs">Pedido Recomendado</p>
+            <p class="font-bold text-blue-600 text-lg">{{ rec.pedido_recomendado }} uds</p>
+          </div>
+          <div>
+            <p class="text-gray-500 text-xs">Costo Estimado</p>
+            <p class="font-medium">S/ {{ rec.costo_pedido_estimado | number:'1.2-2' }}</p>
+            <p class="text-xs text-gray-500">Prioridad: {{ rec.prioridad }}</p>
+          </div>
+        </div>
+
+        <!-- Alertas en móvil -->
+        <div class="mt-3 pt-3 border-t border-gray-100">
+          <p class="text-xs font-medium text-gray-700 mb-2">Alertas:</p>
+          <div class="space-y-2">
+            <div *ngFor="let alerta of rec.alertas"
+                 [ngClass]="getColorSeveridad(alerta.severidad)"
+                 class="px-3 py-2 text-sm rounded-lg">
+              <div class="flex items-center gap-2">
+                <span class="font-medium">{{ getIconoSeveridad(alerta.severidad) }} {{ alerta.severidad }}</span>
+                <span class="text-xs">•</span>
+                <span class="text-xs">{{ alerta.tipo?.replace('_', ' ') }}</span>
+              </div>
+              <p class="text-xs mt-1">{{ alerta.mensaje }}</p>
+              <p class="text-xs font-medium mt-1">{{ alerta.accion }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Justificación -->
+        <div class="mt-3 pt-3 border-t border-gray-100">
+          <p class="text-xs font-medium text-gray-700 mb-1">Justificación:</p>
+          <p class="text-xs text-gray-600">{{ rec.justificacion }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resumen -->
+    <div class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+      <div class="flex items-start">
+        <svg class="w-5 h-5 text-blue-600 mr-2 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h1m0 0h-1m1 0v4m0 0l-4 4m4-4l4 4m4-8a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <div>
+          <p class="text-sm text-blue-800">
+            <span class="font-medium">Información del sistema:</span>
+            El sistema experto analiza datos históricos de ventas y stock en tiempo real.
+            Las recomendaciones se actualizan automáticamente según la demanda y niveles de inventario.
+            <br><br>
+            <span class="font-medium">Total analizado:</span> {{ getTotalRecomendaciones() }} productos en {{ sede_filtrada.toLowerCase() }}.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

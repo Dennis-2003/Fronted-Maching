@@ -1,0 +1,173 @@
+<div class="dashboard">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div class="header-title">
+      <h1><i class="fas fa-chart-line"></i> Dashboard de Predicciones</h1>
+      <p>Análisis predictivo de inventario</p>
+    </div>
+
+    <div class="header-controls">
+      <div class="dias-selector">
+        <button *ngFor="let dias of [7, 30, 90]"
+                [class.active]="diasSeleccionados === dias"
+                (click)="cambiarDias(dias)">
+          {{dias}} días
+        </button>
+      </div>
+
+      <button (click)="cargarPredicciones()" class="btn-refresh">
+        <i class="fas fa-sync-alt"></i> Actualizar
+      </button>
+    </div>
+  </div>
+
+  <!-- Status -->
+  <div class="status-bar" [class.online]="saludBackend?.status === 'UP'"
+                         [class.offline]="saludBackend?.status !== 'UP'">
+    <i class="fas fa-circle"></i>
+    {{saludBackend?.status === 'UP' ? 'Conectado' : 'Desconectado'}}
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Cargando predicciones...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="error">
+    <i class="fas fa-exclamation-triangle"></i>
+    <p>{{error}}</p>
+    <button (click)="cargarPredicciones()">Reintentar</button>
+  </div>
+
+  <!-- Contenido -->
+  <div *ngIf="!loading && !error && datos" class="content">
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon precision">
+          <i class="fas fa-bullseye"></i>
+        </div>
+        <div class="stat-info">
+          <h3>Precisión</h3>
+          <p class="stat-value">{{getPrecision() | number:'1.1-1'}}%</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon productos">
+          <i class="fas fa-boxes"></i>
+        </div>
+        <div class="stat-info">
+          <h3>Productos</h3>
+          <p class="stat-value">{{getTotalProductos()}}</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon sedes">
+          <i class="fas fa-store"></i>
+        </div>
+        <div class="stat-info">
+          <h3>Sedes</h3>
+          <p class="stat-value">{{getTotalSedes()}}</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon ganancia">
+          <i class="fas fa-coins"></i>
+        </div>
+        <div class="stat-info">
+          <h3>Ganancia Total</h3>
+          <p class="stat-value">S/ {{getGananciaTotal() | number:'1.0-0'}}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sedes -->
+    <div class="section">
+      <h2><i class="fas fa-store"></i> Predicciones por Sede</h2>
+
+      <div class="sedes-grid">
+        <div *ngFor="let sede of datos.sedes" class="sede-card">
+          <div class="sede-header">
+            <h3>{{sede.sede_nombre}}</h3>
+            <span class="sede-id">ID: {{sede.sede_id}}</span>
+          </div>
+
+          <div class="sede-stats">
+            <div class="sede-stat">
+              <span>Ganancia:</span>
+              <strong>S/ {{sede.ganancia_total | number:'1.0-0'}}</strong>
+            </div>
+            <div class="sede-stat">
+              <span>Productos:</span>
+              <strong>{{sede.productos?.length || 0}}</strong>
+            </div>
+          </div>
+
+          <div class="sede-abc">
+            <span class="abc-badge a">A: {{sede.clasificacion_abc?.A?.length || 0}}</span>
+            <span class="abc-badge b">B: {{sede.clasificacion_abc?.B?.length || 0}}</span>
+            <span class="abc-badge c">C: {{sede.clasificacion_abc?.C?.length || 0}}</span>
+          </div>
+
+          <button [routerLink]="['/predicciones/sede', sede.sede_id]" class="btn-detalle">
+            Ver Detalle
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Productos -->
+    <div class="section">
+      <h2><i class="fas fa-trophy"></i> Top Productos (Categoría A)</h2>
+
+      <div class="productos-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Ganancia</th>
+              <th>Confianza</th>
+              <th>Crecimiento</th>
+              <th>Sede</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let sede of datos.sedes">
+              <!-- Usa $any() para evitar errores de tipo -->
+              <tr *ngFor="let producto of sede.clasificacion_abc?.A || [] | slice:0:2">
+                <td>
+                  <div class="producto-info">
+                    <strong>{{$any(producto).nombre_producto}}</strong>
+                    <small>#{{$any(producto).producto_id}}</small>
+                  </div>
+                </td>
+                <td class="valor">
+                  <strong>S/ {{$any(producto).ganancia_estimada | number:'1.0-0'}}</strong>
+                </td>
+                <td>
+                  <span class="confianza" [class]="($any(producto).nivel_confianza || '').toLowerCase()">
+                    {{$any(producto).nivel_confianza}}
+                  </span>
+                </td>
+                <td>
+                  <span class="crecimiento" [class.positivo]="$any(producto).porcentaje_crecimiento > 0">
+                    {{$any(producto).porcentaje_crecimiento | number:'1.1-1'}}%
+                  </span>
+                </td>
+                <td>{{sede.sede_nombre}}</td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</div>
